@@ -13,6 +13,7 @@ TWINE := $(if $(HAS_UV),uvx twine,twine)
 VENV:=$(shell echo "$${VIRTUAL_ENV-}")
 NEGAR:=$(if $(VENV),$(VIRTUAL_ENV)/bin/negar-gui,$(HOME)/.local/bin/negar-gui)
 APP_DESKTOP:=$(HOME)/.local/share/applications/negar.desktop
+APP_MAC:=$(HOME)/Applications/Negar.app
 
 .ONESHELL:
 
@@ -23,7 +24,29 @@ ver: ## Show the version number
 	@echo negar-gui, Ver. $(VER)
 
 .PHONY: install-desktop-file
-install-desktop-file: ## Generate a desktop icon for the GUI app
+install-desktop-file: ## Add Negar to the app launcher (GNOME/KDE desktop entry, or ~/Applications/Negar.app on macOS)
+ifeq ($(shell uname -s),Darwin)
+	@echo "Generating $(APP_MAC) ..."
+	mkdir -p $(APP_MAC)/Contents/MacOS $(APP_MAC)/Contents/Resources negar.iconset
+	for s in 16 32 64 128 256 512; do sips -z $$s $$s negar_gui/resources/icons/logo.png --out negar.iconset/icon_$${s}x$${s}.png >/dev/null; done
+	iconutil -c icns negar.iconset -o $(APP_MAC)/Contents/Resources/negar.icns
+	printf '#!/bin/sh\nexec "%s" "$$@"\n' "$(NEGAR)" > $(APP_MAC)/Contents/MacOS/negar
+	chmod +x $(APP_MAC)/Contents/MacOS/negar
+	cat <<EOF > $(APP_MAC)/Contents/Info.plist
+	<?xml version="1.0" encoding="UTF-8"?>
+	<plist version="1.0"><dict>
+	<key>CFBundleName</key><string>Negar</string>
+	<key>CFBundleIdentifier</key><string>io.github.javadr.negar-gui</string>
+	<key>CFBundleExecutable</key><string>negar</string>
+	<key>CFBundleIconFile</key><string>negar</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleVersion</key><string>$(VER)</string>
+	</dict></plist>
+	EOF
+	@$(RM) -r negar.iconset
+	@echo "Done: find Negar in Launchpad/Spotlight (negar-gui is expected at $(NEGAR))."
+else
+	@mkdir -p $(HOME)/.local/share/icons $(dir $(APP_DESKTOP))
 	@cp negar_gui/resources/icons/logo.png $(HOME)/.local/share/icons/negar.png
 	@echo "Generating the desktop file..."
 	cat <<EOF > $(APP_DESKTOP).tmp
@@ -43,15 +66,19 @@ install-desktop-file: ## Generate a desktop icon for the GUI app
 	EOF
 	mv $(APP_DESKTOP).tmp $(APP_DESKTOP)
 	@chmod +x $(APP_DESKTOP)
+	@# KDE caches its menu; GNOME needs nothing
+	@command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || command -v kbuildsycoca5 >/dev/null 2>&1 && kbuildsycoca5 >/dev/null 2>&1 || true
 	@echo "Desktop file generated successfully."
+endif
 
 .PHONY: uninstall
 uninstall: ## Uninstall negar-gui
 	@echo "Uninstalling negar-gui ..."
 	@$(PKG_TOOL) uninstall negar-gui
-	@echo "Removing the desktop file and its icon ..."
+	@echo "Removing the launcher entry and its icon ..."
 	rm -fv $(APP_DESKTOP) $(HOME)/.local/share/icons/negar.png
-	@echo "Desktop file removed successfully."
+	$(RM) -r $(APP_MAC)
+	@echo "Launcher entry removed successfully."
 
 setup: ver ## Build source and wheel distribution packages
 	$(BUILD_TOOL)
