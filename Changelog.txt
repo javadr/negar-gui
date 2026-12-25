@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.9] - 2026-12-25
+### Removed
+- Two unused values in the status bar code.
+
 ## [1.7.8] - 2026-12-25
 ### Fixed
 - Screen readers announce what the AI prompt list is for.

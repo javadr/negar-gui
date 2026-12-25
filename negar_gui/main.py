@@ -1043,8 +1043,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self._status_timer.stop()  # it belongs to the previous message
         if timeout:
             self._status_timer.start(timeout)
-        self._last_notification = notification
-        self._last_timeout = timeout
 
     def _statusBar_tr(self, context, source, timeout=0, *args):
         text = _translate(context, source)
