@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.5] - 2026-12-25
+### Fixed
+- First session: the Persian interface no longer turns English after closing the untouchable words window.
+
 ## [1.7.4] - 2026-12-25
 ### Fixed
 - Closing Negar with no text no longer erases the clipboard.

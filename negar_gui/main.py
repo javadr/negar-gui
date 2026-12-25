@@ -1270,7 +1270,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self.actionTrim_Leading_Trailing_Whitespaces.setChecked(sdict["trim-lt-whitespaces"])
             self.actionExaggerating_ZWNJ.setChecked(sdict["exaggerating-zwnj"])
         except KeyError as err:
-            self.settings.update({"settings": {"language": "English"}})
+            self.settings.setdefault("settings", {}).setdefault("language", "English")
             logging.error("KeyError[%s]: Settings File Broken!" % err)
             self.set_ui_language()  # tooltips and button names
             QTimer.singleShot(0, self._fit_splitter)  # equal boxes on the first launch
