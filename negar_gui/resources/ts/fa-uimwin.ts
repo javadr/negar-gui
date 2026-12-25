@@ -256,13 +256,13 @@
     </message>
     <message>
         <location filename="../Ui_mwin.py" line="530"/>
-        <source>vertical view</source>
-        <translation>نمای عمودی</translation>
+        <source>Side-by-Side View</source>
+        <translation>نمایش پهلو به پهلو</translation>
     </message>
     <message>
         <location filename="../Ui_mwin.py" line="531"/>
-        <source>horizontal view</source>
-        <translation>نمای افقی</translation>
+        <source>Stacked View</source>
+        <translation>نمایش روی هم</translation>
     </message>
     <message>
         <location filename="../Ui_mwin.py" line="526"/>

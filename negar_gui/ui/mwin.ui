@@ -27,6 +27,7 @@
 	border: 1px solid rgba(128, 128, 128, 90);
 	border-radius: 12px;
 	padding: 10px;
+	placeholder-text-color: #767676;
 }
 QTextEdit:focus, QPlainTextEdit:focus {
 	border-color: #c47d4a;
@@ -53,12 +54,17 @@ QLineEdit, QComboBox, QDialogButtonBox QPushButton {
 #centralwidget QPushButton[flat="true"]:hover {
 	background: rgba(128, 128, 128, 45);
 }
-#centralwidget QPushButton[flat="true"]:pressed, #centralwidget QPushButton[flat="true"]:checked {
+#centralwidget QPushButton[flat="true"]:pressed {
 	background: rgba(196, 125, 74, 60);
 }
-#centralwidget QPushButton[flat="true"]:focus {
+#centralwidget QPushButton[flat="true"]:checked {
+	background: transparent;
 	border: 1px solid #c47d4a;
 	padding: 5px 6px;
+}
+#centralwidget QPushButton[flat="true"]:focus {
+	border: 2px solid #c47d4a;
+	padding: 4px 5px;
 }
 QSplitter::handle {
 	background: transparent;
@@ -215,7 +221,7 @@ QSplitter::handle {
          <item>
           <widget class="QPushButton" name="vertical_btn">
            <property name="toolTip">
-            <string>vertical view</string>
+            <string>Side-by-Side View</string>
            </property>
            <property name="icon">
             <iconset resource="../resources/resource.qrc">
@@ -238,7 +244,7 @@ QSplitter::handle {
          <item>
           <widget class="QPushButton" name="horizontal_btn">
            <property name="toolTip">
-            <string>horizontal view</string>
+            <string>Stacked View</string>
            </property>
            <property name="icon">
             <iconset resource="../resources/resource.qrc">
@@ -433,6 +439,9 @@ QSplitter::handle {
         </item>
         <item>
          <widget class="QTextEdit" name="input_editor">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
           <property name="placeholderText">
            <string>Type or paste Persian text</string>
           </property>
@@ -554,6 +563,9 @@ QSplitter::handle {
         </item>
         <item>
          <widget class="QTextEdit" name="output_editor">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
           <property name="placeholderText">
            <string>The corrected text appears here</string>
           </property>
@@ -1126,6 +1138,9 @@ QSplitter::handle {
    <property name="checkable">
     <bool>true</bool>
    </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>&amp;Side-by-Side View</string>
    </property>
@@ -1274,10 +1289,6 @@ QSplitter::handle {
    </property>
   </action>
  </widget>
- <tabstops>
-  <tabstop>output_editor</tabstop>
-  <tabstop>reset_btn</tabstop>
- </tabstops>
  <resources>
   <include location="resource.qrc"/>
  </resources>
@@ -1311,22 +1322,6 @@ QSplitter::handle {
     <hint type="destinationlabel">
      <x>615</x>
      <y>587</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>reset_btn</sender>
-   <signal>clicked()</signal>
-   <receiver>input_editor</receiver>
-   <slot>clear()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>701</x>
-     <y>587</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>507</x>
-     <y>194</y>
     </hint>
    </hints>
   </connection>

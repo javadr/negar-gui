@@ -1,4 +1,20 @@
 # Changelog
+## [1.7.2] - 2026-12-25
+### Changed
+- Tab moves between the controls instead of typing a tab character in the text boxes.
+- The AI button's tooltip starts with what it does and its shortcut; the usage count follows.
+- The layout buttons are named Side-by-Side View and Stacked View, and the active one is outlined.
+- The status bar no longer shows the version numbers; they are in Help → About Negar-GUI.
+
+### Added
+- The status bar confirms when the corrected text is copied.
+
+### Fixed
+- Reset can be undone with Ctrl+Z.
+- Without real-time edit, Copy no longer returns the old text after a Reset.
+- The hint text in the empty boxes is easier to read in the light theme.
+- First launch: the two boxes start equally wide, and the side-by-side layout is kept on the next launch.
+
 ## [1.7.1] - 2026-12-25
 ### Changed
 - Redesigned main window: each box has its own buttons above it, and the top bar keeps only the AI prompt, font size, layout and real-time edit controls.

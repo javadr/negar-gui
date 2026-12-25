@@ -589,6 +589,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.llm_btn.setShortcut("Ctrl+Shift+A")
         self.actionCopy.triggered.connect(self.copy_slot)
         self.copy_btn.clicked.connect(self.copy_slot)
+        self.reset_btn.clicked.connect(self.reset_slot)
 
         self.actionInteractive_Clipboard.triggered.connect(
             lambda: (
@@ -1033,9 +1034,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         (Path(temp_path) / "negar-gui_qrcode.png").unlink()
 
     def _statusBar(self, notification="", timeout=0):
-        prefix = f"Negar v{negar__version} [[Negar-GUI v{__version__}]]"
         is_persian = self.settings.get("settings", {}).get("language") == "Persian"
-        message = f"\u202b{prefix} {notification}\u202c" if is_persian else f"{prefix} {notification}"
+        message = f"\u202b{notification}\u202c" if is_persian else notification
         self._status_label.setText(message)
         if timeout:
             QTimer.singleShot(timeout, self._status_label.clear)
@@ -1139,7 +1139,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self._build_llm_menu()
         for b in self.centralwidget.findChildren(QPushButton):  # icon-only buttons: name them for screen readers
             if not b.text():
-                b.setAccessibleName(b.toolTip())
+                b.setAccessibleName(b.toolTip().split("\n")[0])
         if not self.llm_btn.isEnabled() and hasattr(self, "_llm_pending_prompt"):
             prompt_name = self.prompt_title(self._llm_pending_prompt)
             self._statusBar_tr("MainWindow", "Running {}...", 0, prompt_name)
@@ -1158,7 +1158,16 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         if output:
             # QApplication.clipboard().setText(output)
             QGuiApplication.clipboard().setText(output)
+            statusbar_timeout(self, _translate("MainWindow", "Corrected text copied"))
         return output
+
+    def reset_slot(self):
+        """Empty the input through a cursor: unlike clear(), Ctrl+Z brings the text back."""
+        cur = QTextCursor(self.input_editor.document())
+        cur.select(QTextCursor.SelectionType.Document)
+        cur.removeSelectedText()
+        self.cleaned_text = ""  # without real-time edit nothing else empties it, and Copy would return the old text
+        self.input_editor.setFocus()  # so Ctrl+Z reaches it
 
     ####################### EVENTs ###############################
     def onClipboardChanged(self):
@@ -1261,6 +1270,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         except KeyError as err:
             self.settings.update({"settings": {"language": "English"}})
             logging.error("KeyError[%s]: Settings File Broken!" % err)
+            self.set_ui_language()  # tooltips and button names
+            QTimer.singleShot(0, self._fit_splitter)  # equal boxes on the first launch
 
     def __save_settings(self):
         settings = {
@@ -1525,7 +1536,9 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.llm_btn.setToolTip(
             bidi_text(
                 self,
-                _translate("MainWindow", "{}: {} requests today, {} in total").format(
+                _translate("MainWindow", "Fix grammar with AI")
+                + " Ctrl+Shift+A\n"
+                + _translate("MainWindow", "{}: {} requests today, {} in total").format(
                     f"\u2068{name}\u2069",  # isolate the Latin name so it can't reorder the Persian around it
                     localize_digits(self, today),
                     localize_digits(self, total),

@@ -21,6 +21,7 @@ class Ui_MainWindow:
             "    border: 1px solid rgba(128, 128, 128, 90);\n"
             "    border-radius: 12px;\n"
             "    padding: 10px;\n"
+            "    placeholder-text-color: #767676;\n"
             "}\n"
             "QTextEdit:focus, QPlainTextEdit:focus {\n"
             "    border-color: #c47d4a;\n"
@@ -47,12 +48,17 @@ class Ui_MainWindow:
             '#centralwidget QPushButton[flat="true"]:hover {\n'
             "    background: rgba(128, 128, 128, 45);\n"
             "}\n"
-            '#centralwidget QPushButton[flat="true"]:pressed, #centralwidget QPushButton[flat="true"]:checked {\n'
+            '#centralwidget QPushButton[flat="true"]:pressed {\n'
             "    background: rgba(196, 125, 74, 60);\n"
             "}\n"
-            '#centralwidget QPushButton[flat="true"]:focus {\n'
+            '#centralwidget QPushButton[flat="true"]:checked {\n'
+            "    background: transparent;\n"
             "    border: 1px solid #c47d4a;\n"
             "    padding: 5px 6px;\n"
+            "}\n"
+            '#centralwidget QPushButton[flat="true"]:focus {\n'
+            "    border: 2px solid #c47d4a;\n"
+            "    padding: 4px 5px;\n"
             "}\n"
             "QSplitter::handle {\n"
             "    background: transparent;\n"
@@ -216,6 +222,7 @@ class Ui_MainWindow:
         self.input_pane_header.addWidget(self.reset_btn)
         self.input_pane_layout.addLayout(self.input_pane_header)
         self.input_editor = QtWidgets.QTextEdit(parent=self.input_pane)
+        self.input_editor.setTabChangesFocus(True)
         self.input_editor.setObjectName("input_editor")
         self.input_pane_layout.addWidget(self.input_editor)
         self.output_pane = QtWidgets.QWidget(parent=self.inout_splitter)
@@ -260,6 +267,7 @@ class Ui_MainWindow:
         self.output_pane_header.addWidget(self.copy_btn)
         self.output_pane_layout.addLayout(self.output_pane_header)
         self.output_editor = QtWidgets.QTextEdit(parent=self.output_pane)
+        self.output_editor.setTabChangesFocus(True)
         self.output_editor.setObjectName("output_editor")
         self.output_pane_layout.addWidget(self.output_editor)
         self.central_layout.addWidget(self.inout_splitter)
@@ -474,6 +482,7 @@ class Ui_MainWindow:
         self.actionReset.setObjectName("actionReset")
         self.actionSide_by_Side_View = QtGui.QAction(parent=MainWindow)
         self.actionSide_by_Side_View.setCheckable(True)
+        self.actionSide_by_Side_View.setChecked(True)
         self.actionSide_by_Side_View.setShortcut("Ctrl+I")
         self.actionSide_by_Side_View.setObjectName("actionSide_by_Side_View")
         self.actionAbout_Negar_GUI = QtGui.QAction(parent=MainWindow)
@@ -613,7 +622,6 @@ class Ui_MainWindow:
         self.retranslateUi(MainWindow)
         self.actionExit.triggered.connect(MainWindow.close)  # type: ignore
         self.autoedit_chkbox.toggled["bool"].connect(self.edit_btn.setDisabled)  # type: ignore
-        self.reset_btn.clicked.connect(self.input_editor.clear)  # type: ignore
         self.reset_btn.clicked.connect(self.output_editor.clear)  # type: ignore
         self.actionPaste.triggered.connect(self.input_editor.paste)  # type: ignore
         self.actionCopy.triggered.connect(self.output_editor.copy)  # type: ignore
@@ -625,15 +633,14 @@ class Ui_MainWindow:
         self.paste_btn.clicked.connect(self.input_editor.paste)  # type: ignore
         self.qrcode_btn.clicked["bool"].connect(self.actionQr_Code.trigger)  # type: ignore
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
-        MainWindow.setTabOrder(self.output_editor, self.reset_btn)
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "Negar"))
         self.llm_btn.setToolTip(_translate("MainWindow", "Fix grammar with AI"))
         self.font_slider_label.setText(_translate("MainWindow", "&Font Size"))
-        self.vertical_btn.setToolTip(_translate("MainWindow", "vertical view"))
-        self.horizontal_btn.setToolTip(_translate("MainWindow", "horizontal view"))
+        self.vertical_btn.setToolTip(_translate("MainWindow", "Side-by-Side View"))
+        self.horizontal_btn.setToolTip(_translate("MainWindow", "Stacked View"))
         self.autoedit_chkbox.setText(_translate("MainWindow", "Real-&time Edit"))
         self.edit_btn.setText(_translate("MainWindow", "E&dit"))
         self.input_editor_label.setText(_translate("MainWindow", "&Original:"))

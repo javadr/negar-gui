@@ -17,6 +17,10 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Corrected text copied</source>
+        <translation>متن ویرایش‌شده کپی شد</translation>
+    </message>
+    <message>
         <location filename="../main.py" line="0"/>
         <source>Show the changes Negar made, struck through and highlighted</source>
         <translation>تغییرات اعمال‌شده توسط نگار را خط‌خورده و هایلایت‌شده نشان می‌دهد</translation>
