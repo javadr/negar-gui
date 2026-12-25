@@ -24,7 +24,7 @@ Features
 - **Screen reader (OCR):** drag a rectangle over anything on screen, or use an image from the clipboard, and read its text into the editor (Persian, English and German). See [Screen reader](#screen-reader).
 - **AI grammar fix:** send the text to an LLM (Gemini, Groq, OpenRouter, OpenAI, or free Pollinations) with your own prompts and a usage report. See [AI grammar fix](#ai-grammar-fix).
 - **Read, fix, copy:** OCR a screenshot, clean it with Negar, and polish it with the AI button, all in one window.
-- QR code of the result, interactive clipboard, Persian keyboard on startup, light/dark themes.
+- QR code of the original or the corrected text, interactive clipboard, Persian keyboard on startup, light/dark themes.
 
 Installation
 ==============
@@ -80,11 +80,18 @@ or simply
 
     $ negar
 
+### Main window
+- **Top bar:** the AI button and its prompt list, font size, side-by-side or stacked layout, and real-time edit (untick it to edit only when you press *Edit*).
+- **Original:** paste, read text from the screen or from a clipboard image, read aloud, QR code and reset (Ctrl+Z brings the text back).
+- **Revision:** comparative mode, Markdown view, read aloud, QR code and copy.
+
+Drag the gap between the two boxes to resize them. Theme is in *View → Theme*, and the interface language (English or Persian) in *Settings → Language*.
+
 ### Persian keyboard on startup
 If a Persian keyboard layout is installed, Negar switches to it when it starts and switches back when it closes (turn it off in *Settings → Persian Keyboard on Startup*). This works on Windows, macOS, KDE Plasma, Sway and X11 desktops. GNOME has no built-in way for apps to change the layout, so there you need the [Shyriiwook](https://extensions.gnome.org/extension/6691/shyriiwook/) extension.
 
 ### Screen reader
-*Edit → Read Text from Screen* (Ctrl+Shift+O) lets you drag a rectangle over anything on screen; the text is recognised with [Tesseract](https://github.com/tesseract-ocr/tesseract) and put into the input editor. *Edit → Read Text from Clipboard Image* (Ctrl+Alt+O) does the same for an image you copied (e.g. a screenshot). Pick the language in *Edit → OCR Language*: fewer languages are more accurate. Persian recognition is Tesseract's weak spot, so check the result; the AI button below can help fix recognition mistakes. Your language choice is remembered between runs.
+*OCR → Read Text from Screen* (Ctrl+Shift+O) lets you drag a rectangle over anything on screen; the text is recognised with [Tesseract](https://github.com/tesseract-ocr/tesseract) and put into the input editor. *OCR → Read Text from Clipboard Image* (Ctrl+Alt+O) does the same for an image you copied (e.g. a screenshot). Both also have a button above the *Original* box. Tick the languages in the *OCR* menu: fewer languages are more accurate. Persian recognition is Tesseract's weak spot, so check the result; the AI button below can help fix recognition mistakes. Your language choice is remembered between runs.
 
 *OCR → Run Prompt after OCR* binds one of your AI prompts to both OCR commands: after the text is read, that prompt runs on it automatically (for example to fix recognition mistakes) and the result lands in the output box. Choose *None* to just read the text. The choice is remembered, and the menu follows the GUI language.
 
