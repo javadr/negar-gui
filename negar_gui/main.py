@@ -13,7 +13,6 @@ Options:
 """
 
 # Standard library imports
-import asyncio
 import json
 import logging
 import os
@@ -363,6 +362,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
     tts_chunk = pyqtSignal(int, str, int)  # (generation, wav path, sentence number), from the synthesis thread
     tts_progress = pyqtSignal(int, int)  # (generation, percent downloaded; -1 while loading the models)
     tts_done = pyqtSignal(int, str)  # (generation, error text or "")
+    update_found = pyqtSignal(str, str)  # (name, pip package), from the update check thread
 
     @init_decorator
     def __init__(self, parent=None):
@@ -445,7 +445,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.statusBar.addWidget(self._status_label, 1)
         self._statusBar()
         # Checks for new release
-        Thread(target=lambda: asyncio.run(self.updateCheck()), daemon=True).start()
+        self.update_found.connect(self._announce_update)
+        Thread(target=self.updateCheck, daemon=True).start()
 
         self.options_action_menu = (
             self.actionFix_Dashes,
@@ -469,45 +470,28 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self.actionExaggerating_ZWNJ,
         )
 
-    async def updateCheck(self):
-        nurl = "https://raw.github.com/shahinism/python-negar/master/negar/constants.py"
-        ngurl = "https://raw.github.com/javadr/negar-gui/master/negar_gui/constants.py"
-
-        async def get(link):
-            with requests.get(link) as response:
-                VERSION_PATTERN = r'(__version__ = "(\d\.\d(\.\d+)?)")'
-                return re.search(VERSION_PATTERN, response.text, re.M).group(2)
-
-        try:
-            requests.get("https://github.com")  # check the internet connection
-            negar_t = asyncio.create_task(get(nurl))
-            negargui_t = asyncio.create_task(get(ngurl))
-            negar_v = await negar_t
-            negargui_v = await negargui_t
-        except:
-            negar_v, negargui_v = "0.0", "0.0"
+    def updateCheck(self):
+        """Look for newer releases; runs in a thread, so it reports through a signal and never touches the window."""
 
         def version(v):
-            return list(map(int, v.split(".")))
+            return [int(n) for n in v.split(".")]
 
-        negar_nv, negargui_nv = (version(i) for i in (negar_v, negargui_v))
-        negar_ov, negargui_ov = (version(i) for i in (negar__version, __version__))
-        if negar_nv > negar_ov:
-            self._statusBar_tr(
-                "MainWindow",
-                "New version is available for {}. Use `pip install --upgrade {}` to update",
-                0,
-                "negar",
-                "python-negar",
-            )
-        if negargui_nv > negargui_ov:
-            self._statusBar_tr(
-                "MainWindow",
-                "New version is available for {}. Use `pip install --upgrade {}` to update",
-                0,
-                "negar-gui",
-                "negar-gui",
-            )
+        for name, package, current, repo_file in (
+            ("negar", "python-negar", negar__version, "shahinism/python-negar/master/negar/constants.py"),
+            ("negar-gui", "negar-gui", __version__, "javadr/negar-gui/master/negar_gui/constants.py"),
+        ):
+            try:
+                text = requests.get(f"https://raw.githubusercontent.com/{repo_file}", timeout=10).text
+            except requests.RequestException:  # offline
+                continue
+            latest = re.search(r'__version__ = "(\d+(?:\.\d+)+)"', text)
+            if latest and version(latest[1]) > version(current):
+                self.update_found.emit(name, package)
+
+    def _announce_update(self, name, package):
+        self._statusBar_tr(
+            "MainWindow", "New version is available for {}. Use `pip install --upgrade {}` to update", 0, name, package
+        )
 
     def eventFilter(self, obj, event):
         if (

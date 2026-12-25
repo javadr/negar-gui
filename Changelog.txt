@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.10] - 2026-12-25
+### Fixed
+- The update check recognises versions such as 1.10.0, and no longer touches the window from its background thread.
+
 ## [1.7.9] - 2026-12-25
 ### Removed
 - Two unused values in the status bar code.

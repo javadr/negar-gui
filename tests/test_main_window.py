@@ -2,6 +2,8 @@
 
 import os
 import sys
+from threading import Thread
+from types import SimpleNamespace
 
 import pytest
 
@@ -24,14 +26,14 @@ def window(monkeypatch, tmp_path, clipboard):
     monkeypatch.setattr(sys, "argv", ["negar-gui"])  # main.py parses the command line on import
     import negar_gui.main as m
 
-    async def no_update_check(self):
-        pass
+    def offline(*args, **kwargs):
+        raise m.requests.ConnectionError
 
     app = QApplication.instance() or QApplication(sys.argv)
     monkeypatch.setattr(m, "SETTING_FILE", tmp_path / "settings.toml")
     monkeypatch.setattr(m, "pyclipcopy", clipboard.append)
     monkeypatch.setattr(m.keyboard_layout, "switch_to_persian", lambda: None)
-    monkeypatch.setattr(m.MyWindow, "updateCheck", no_update_check)
+    monkeypatch.setattr(m.requests, "get", offline)  # the update check starts with the window
     monkeypatch.setattr(m.MyWindow, "_settings", {})
     w = m.MyWindow()
     monkeypatch.setattr(m, "MAIN_WINDOW", w, raising=False)
@@ -76,6 +78,22 @@ def test_language_survives_reopening_before_settings_are_saved(window):
     window.show()
     assert window.settings["settings"]["language"] == "Persian"
     assert window.layoutDirection() == Qt.LayoutDirection.RightToLeft
+
+
+@pytest.mark.parametrize(("latest", "announced"), [("99.10.0", True), ("0.10.0", False)])
+def test_update_check_reads_two_digit_versions_and_reports_through_the_gui_thread(
+    window, monkeypatch, latest, announced
+):
+    import negar_gui.main as m
+
+    page = SimpleNamespace(text=f'__version__ = "{latest}"\n')
+    monkeypatch.setattr(m.requests, "get", lambda *args, **kwargs: page)
+    check = Thread(target=window.updateCheck)
+    check.start()
+    check.join()
+    assert window._status_label.text() == ""  # the thread itself must not touch the window
+    QApplication.processEvents()
+    assert ("negar-gui" in window._status_label.text()) == announced
 
 
 def test_a_timed_message_does_not_clear_the_next_one(window):
