@@ -53,25 +53,16 @@ from PyQt6.QtGui import QColor, QDesktopServices, QGuiApplication, QIcon, QPalet
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PyQt6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
     QDialog,
     QFileDialog,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
-    QListView,
     QMainWindow,
     QMenu,
     QMessageBox,
     QProgressDialog,
     QPushButton,
-    QSizePolicy,
-    QSplitter,
     QTextEdit,
-    QToolButton,
-    QVBoxLayout,
-    QWidget,
 )
 from pyuca import Collator
 from qrcode import ERROR_CORRECT_L, QRCode
@@ -141,11 +132,16 @@ def init_decorator(func):
     return wrapper
 
 
+# The logo's copper; darker on light so text and buttons keep a 4.5:1 contrast.
+ACCENT = {"[dark]": {"primary": "#d89e76"}, "[light]": {"primary": "#8f5226"}}
+
+
 # In a container "auto" can't see the host theme; `make docker-run` passes it as NEGAR_HOST_THEME.
 def _host_aware(setup_theme):
     def wrapper(theme="dark", **kwargs):
         host = os.environ.get("NEGAR_HOST_THEME")
-        return setup_theme(host if theme == "auto" and host in ("dark", "light") else theme, **kwargs)
+        theme = host if theme == "auto" and host in ("dark", "light") else theme
+        return setup_theme(theme, custom_colors=ACCENT, **kwargs)
 
     return wrapper
 
@@ -170,12 +166,6 @@ class TableModel(QAbstractTableModel):
     def data(self, index, role):
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignVCenter
-        elif role == Qt.ItemDataRole.BackgroundRole:
-            if index.row() % 2:
-                return QColor("gray")
-        elif role == Qt.ItemDataRole.ForegroundRole:
-            if index.row() % 2:
-                return QColor("white")
         elif role == Qt.ItemDataRole.DisplayRole:
             try:
                 return self._data[index.row()][index.column()]
@@ -369,39 +359,6 @@ class HelpWindow(QDialog, Ui_Dialog):
             super().keyPressEvent(event)
 
 
-# No background/text colours on purpose: qdarktheme (an app stylesheet) supplies them for light and dark.
-PROMPT_COMBO_QSS = """
-QComboBox {
-    border: 1px solid #d89e76; border-radius: 8px; padding: 4px 12px; margin-left: 6px; margin-right: 6px;
-    min-height: 24px; font-weight: 600;
-}
-QComboBox:hover, QComboBox:focus { border: 2px solid #c47d4a; padding: 3px 11px; }
-QComboBox::drop-down { border: none; width: 26px; }
-QComboBox::down-arrow { image: none; width: 0; height: 0; }
-QComboBox QAbstractItemView {
-    border: 1px solid #d89e76; border-radius: 6px; outline: 0; padding: 4px;
-    selection-background-color: rgba(216, 158, 118, 90);
-}
-QComboBox QAbstractItemView::item { min-height: 30px; padding: 0 10px; border-radius: 4px; }
-"""
-
-
-class PromptCombo(QComboBox):
-    """Combo with a drawn chevron (a stylesheet alone can't draw the arrow without an image file)."""
-
-    def paintEvent(self, event):
-        super().paintEvent(event)
-        p = QtGui.QPainter(self)
-        p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
-        pen = QtGui.QPen(QColor("#c47d4a"), 2)
-        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-        p.setPen(pen)
-        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
-        cx = 20 if rtl else self.width() - 20
-        cy = self.height() // 2
-        p.drawPolyline([QPoint(cx - 5, cy - 2), QPoint(cx, cy + 3), QPoint(cx + 5, cy - 2)])
-
-
 class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
     tts_chunk = pyqtSignal(int, str, int)  # (generation, wav path, sentence number), from the synthesis thread
     tts_progress = pyqtSignal(int, int)  # (generation, percent downloaded; -1 while loading the models)
@@ -411,8 +368,12 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setupUi(self)
-        self._build_inout_splitter()
-        self._box_speak_btns = {}  # editor -> its own corner Read Aloud button; eventFilter reads it
+        self.markdown_chkbox.stateChanged.connect(self._rerender_output)
+        # editor -> the Read Aloud button above it
+        self._box_speak_btns = {
+            self.input_editor: self.input_speak_btn,
+            self.output_editor: self.output_speak_btn,
+        }
         for menu in self.menubar.findChildren(QMenu):
             menu.installEventFilter(self)
         self.input_editor.viewport().installEventFilter(self)
@@ -429,10 +390,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionClipboard_Reader.triggered.connect(self.read_clipboard_image)
         self.menuOCRPrompt.menuAction().setIcon(QIcon(":/images/icons/ocr_prompt.svg"))
         self.actionRead_Aloud.triggered.connect(lambda: self.read_aloud())
-        for ed in (self.input_editor, self.output_editor):
-            b = self._box_speak_btns[ed] = QToolButton(ed)
-            b.setAutoRaise(True)
-            b.setCursor(Qt.CursorShape.PointingHandCursor)
+        for ed, b in self._box_speak_btns.items():
             b.clicked.connect(lambda _, ed=ed: self.read_aloud(ed))
         self._last_box = self.output_editor  # the box Read Aloud reads: clicking a toolbar button moves focus off it
         self._tts_ed = None
@@ -462,8 +420,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             a.triggered.connect(self._ocr_toggled)
             self._ocr_actions.append(a)
         self._set_ocr_langs(["fas", "eng"])
-        self.input_editor.setStyleSheet("border: 1px solid #d89e76;")
-        self.output_editor.setStyleSheet("border: 1px solid #d89e76;")
         self.setWindowIcon(QIcon(LOGO))
         _ai_icon = QIcon(":/images/icons/ai.svg")
         self.llm_btn.setIcon(_ai_icon)
@@ -552,10 +508,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             )
 
     def eventFilter(self, obj, event):
-        if event.type() in (QEvent.Type.Resize, QEvent.Type.Move):  # keep the corner buttons on the viewport's top-left
-            for ed, b in self._box_speak_btns.items():
-                if obj is ed.viewport():
-                    b.move(obj.geometry().topLeft() + QPoint(2, 2))
         if (
             event.type() == QEvent.Type.Wheel
             and event.modifiers() == Qt.KeyboardModifier.ControlModifier
@@ -628,26 +580,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionUntouchable_Words.triggered.connect(
             lambda: (ImmutableWordsWindow(parent=self).show(), MAIN_WINDOW.hide())
         )
-        self.prompt_combo = PromptCombo()
-        self.prompt_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.prompt_combo.setMinimumContentsLength(26)
-        self.prompt_combo.setMinimumWidth(260)
-        self.prompt_combo.setView(QListView())  # needed for the popup items to take the stylesheet
-        self.prompt_combo.setMaxVisibleItems(14)
-        self.prompt_combo.setStyleSheet(PROMPT_COMBO_QSS)
-        # OCR buttons go right after the QR button: shift the view, AI and prompt widgets to the right
-        self.screen_btn, self.clipboard_btn = QPushButton(parent=self.frame_2), QPushButton(parent=self.frame_2)
-        self.speak_btn = QPushButton(parent=self.frame_2)
-        for col, btn, action in (
-            (4, self.screen_btn, self.actionScreen_Reader),
-            (5, self.clipboard_btn, self.actionClipboard_Reader),
-            (6, self.speak_btn, self.actionRead_Aloud),
-        ):
-            btn.setIcon(action.icon())
-            btn.clicked.connect(action.trigger)
-            self.gridLayout_4.addWidget(btn, 0, col, 1, 1)
-        for col, w in enumerate((self.vertical_btn, self.horizontal_btn, self.llm_btn, self.prompt_combo), 7):
-            self.gridLayout_4.addWidget(w, 0, col, 1, 1)
+        self.screen_btn.clicked.connect(self.actionScreen_Reader.trigger)
+        self.clipboard_btn.clicked.connect(self.actionClipboard_Reader.trigger)
         self._retranslate_ocr()
         self.prompt_combo.activated.connect(lambda i: self._set_llm_prompt(self.prompt_combo.itemData(i)))
         self._build_llm_menu()
@@ -689,15 +623,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
 
         self.action_dark.triggered.connect(
             lambda: (
-                qdarktheme.setup_theme(
-                    "dark",
-                    custom_colors={
-                        "[dark]": {
-                            "primary": "#D0BCFF",
-                            "primary>button.hoverBackground": "#ffffff",
-                        },
-                    },
-                ),
+                qdarktheme.setup_theme("dark"),
                 self.settings.update({"view": {"theme": "dark"}}),
             )
         )
@@ -777,37 +703,12 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             else self._grid_layout("h")
         )
 
-    def _build_inout_splitter(self):
-        """Put Original and Revision in a QSplitter: dragging the bar between them grows one and shrinks the other."""
-        self.gridLayout.removeItem(self.output_lbl_comp_chk_layout)
-        self.output_lbl_comp_chk_layout.setParent(None)
-        out_row = QHBoxLayout()
-        out_row.addWidget(self.output_editor_label)
-        out_row.addSpacing(7)
-        out_row.addWidget(self.comparative_output_chkbox)
-        self.markdown_chkbox = QCheckBox(_translate("MainWindow", "&Markdown"))
-        self.markdown_chkbox.stateChanged.connect(self._rerender_output)
-        out_row.addWidget(self.markdown_chkbox)
-        out_row.addStretch()
-        # same height as the checkbox row, so the two boxes start level side by side
-        self.input_editor_label.setMinimumHeight(self.comparative_output_chkbox.sizeHint().height())
-        self.inout_splitter = QSplitter(childrenCollapsible=False, handleWidth=4)
-        # explicit policy: QSplitter's default is (Expanding, Preferred), so side by side it wouldn't grow in height
-        self.inout_splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        for row, ed in ((self.input_editor_label, self.input_editor), (out_row, self.output_editor)):
-            pane = QWidget()
-            box = QVBoxLayout(pane)
-            box.setContentsMargins(0, 0, 0, 0)
-            box.addLayout(row) if isinstance(row, QHBoxLayout) else box.addWidget(row)
-            box.addWidget(ed)
-            self.inout_splitter.addWidget(pane)
-        self.output_pane = pane
-        self.gridLayout.addWidget(self.inout_splitter, 0, 0)
-
     def _grid_layout(self, layout="h"):
         assert layout in ("v", "h"), "Layout must be 'v' or 'h'"
         horizontal = Qt.Orientation.Horizontal  # "v" = side by side
         self.inout_splitter.setOrientation(horizontal if layout == "v" else Qt.Orientation.Vertical)
+        (self.vertical_btn if layout == "v" else self.horizontal_btn).setChecked(True)
+        self._move_result_buttons(self.output_pane_header)
         self.output_pane.show()
         QTimer.singleShot(0, self._fit_splitter)  # after the new orientation is laid out
 
@@ -819,21 +720,25 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         # re-set on every switch: Qt doesn't repolish the handle by itself when the orientation flips
         self.inout_splitter.setStyleSheet(
             f"QSplitter::handle {{ background: transparent; margin-top: {top}px; }}"
-            "QSplitter::handle:hover { background: #d89e76; }"
+            "QSplitter::handle:hover { background: rgba(196, 125, 74, 90); }"
         )
 
     def _grid_full_input(self):
+        self._move_result_buttons(self.input_pane_header)
         self.output_pane.hide()
 
+    def _move_result_buttons(self, header):
+        """QR and Copy act on the revision, but must stay reachable while its box is hidden."""
+        header.addWidget(self.qrcode_btn)
+        header.addWidget(self.copy_btn)
+
     def _tts_set_text(self, speaking):
-        """Turn the Read Aloud action, its toolbar button and the reading box's corner button into Stop (or back)."""
+        """Turn the Read Aloud action and the reading box's button into Stop (or back)."""
         self.actionRead_Aloud.setText(
             _translate("MainWindow", "Stop &Reading") if speaking else _translate("MainWindow", "Read &Aloud")
         )
         speak, stop = QIcon(":/images/icons/speak.svg"), QIcon(":/images/icons/stop.svg")
         self.actionRead_Aloud.setIcon(stop if speaking else speak)
-        if hasattr(self, "speak_btn"):  # first call runs before the toolbar is built
-            self.speak_btn.setIcon(self.actionRead_Aloud.icon())
         for ed, b in self._box_speak_btns.items():
             b.setIcon(stop if speaking and ed is self._tts_ed else speak)
 
@@ -1067,7 +972,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionClipboard_Reader.setText(_translate("MainWindow", "Read Text from Clipboard &Image"))
         self.screen_btn.setToolTip(_translate("MainWindow", "Read text from screen Ctrl+Shift+O"))
         self.clipboard_btn.setToolTip(_translate("MainWindow", "Read text from clipboard image Ctrl+Alt+O"))
-        self.speak_btn.setToolTip(_translate("MainWindow", "Read the text aloud (press again to stop) Ctrl+Shift+R"))
         for b in self._box_speak_btns.values():
             b.setToolTip(_translate("MainWindow", "Read this box aloud (press again to stop)"))
         self.menuOCR.setTitle(_translate("MainWindow", "&OCR"))
@@ -1200,7 +1104,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self.trans.load("fa", directory=f"{NEGARGUIPATH}/ts")
             self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
             self.centralwidget.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-            self.autoedit_chkbox.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             self.statusBar.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
             self._status_label.setAlignment(
                 Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter
@@ -1213,7 +1116,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self.trans.load("en")
             self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             self.centralwidget.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-            self.autoedit_chkbox.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
             self.statusBar.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             self._status_label.setAlignment(Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter)
             self.menubar.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
@@ -1224,7 +1126,6 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             return
         _app.installTranslator(self.trans)
         self.retranslateUi(self)
-        self.markdown_chkbox.setText(_translate("MainWindow", "&Markdown"))
         self.comparative_output_chkbox.setToolTip(
             _translate("MainWindow", "Show the changes Negar made, struck through and highlighted")
         )
@@ -1234,6 +1135,9 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionPersian_Keyboard.setText(_translate("MainWindow", "Persian Keyboard on Startup"))
         self._retranslate_ocr()
         self._build_llm_menu()
+        for b in self.centralwidget.findChildren(QPushButton):  # icon-only buttons: name them for screen readers
+            if not b.text():
+                b.setAccessibleName(b.toolTip())
         if not self.llm_btn.isEnabled() and hasattr(self, "_llm_pending_prompt"):
             prompt_name = self.prompt_title(self._llm_pending_prompt)
             self._statusBar_tr("MainWindow", "Running {}...", 0, prompt_name)

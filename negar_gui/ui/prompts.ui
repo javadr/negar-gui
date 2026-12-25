@@ -5,6 +5,11 @@
   <property name="geometry"><rect><x>0</x><y>0</y><width>520</width><height>420</height></rect></property>
   <property name="windowTitle"><string>Manage Prompts</string></property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>20</number></property>
+   <property name="topMargin"><number>20</number></property>
+   <property name="rightMargin"><number>20</number></property>
+   <property name="bottomMargin"><number>20</number></property>
    <item><widget class="QListWidget" name="list"><property name="dragDropMode"><enum>QAbstractItemView::InternalMove</enum></property></widget></item>
    <item><widget class="QLabel" name="hint"><property name="text"><string>Drag a row by its dots to reorder. Alt+Up / Alt+Down also works.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item>

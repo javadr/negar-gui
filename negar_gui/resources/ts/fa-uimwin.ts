@@ -14,6 +14,14 @@
         <translation>متن ویرایش‌شده:</translation>
     </message>
     <message>
+        <source>Type or paste Persian text</source>
+        <translation>متن فارسی را بنویسید یا بچسبانید</translation>
+    </message>
+    <message>
+        <source>The corrected text appears here</source>
+        <translation>متن ویرایش‌شده اینجا نمایش داده می‌شود</translation>
+    </message>
+    <message>
         <location filename="../Ui_mwin.py" line="533"/>
         <source>E&amp;dit</source>
         <translation>ویرایش</translation>

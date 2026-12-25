@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'provider.ui'
+# Form implementation generated from reading ui file 'negar_gui/ui/provider.ui'
 #
 # Created by: PyQt6 UI code generator 6.11.0
 #
@@ -14,6 +14,8 @@ class Ui_ProviderDialog:
         ProviderDialog.setObjectName("ProviderDialog")
         ProviderDialog.setMinimumSize(QtCore.QSize(460, 0))
         self.formLayout = QtWidgets.QFormLayout(ProviderDialog)
+        self.formLayout.setContentsMargins(20, 20, 20, 20)
+        self.formLayout.setSpacing(12)
         self.formLayout.setObjectName("formLayout")
         self.provider_label = QtWidgets.QLabel(parent=ProviderDialog)
         self.provider_label.setObjectName("provider_label")

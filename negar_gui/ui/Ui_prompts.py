@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'prompts.ui'
+# Form implementation generated from reading ui file 'negar_gui/ui/prompts.ui'
 #
 # Created by: PyQt6 UI code generator 6.11.0
 #
@@ -14,6 +14,8 @@ class Ui_PromptsDialog:
         PromptsDialog.setObjectName("PromptsDialog")
         PromptsDialog.resize(520, 420)
         self.verticalLayout = QtWidgets.QVBoxLayout(PromptsDialog)
+        self.verticalLayout.setContentsMargins(20, 20, 20, 20)
+        self.verticalLayout.setSpacing(12)
         self.verticalLayout.setObjectName("verticalLayout")
         self.list = QtWidgets.QListWidget(parent=PromptsDialog)
         self.list.setDragDropMode(QtWidgets.QAbstractItemView.DragDropMode.InternalMove)

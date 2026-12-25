@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'ui/help.ui'
+# Form implementation generated from reading ui file 'negar_gui/ui/help.ui'
 #
 # Created by: PyQt6 UI code generator 6.11.0
 #
@@ -9,11 +9,13 @@
 from PyQt6 import QtCore, QtWidgets
 
 
-class Ui_HelpDialog(object):
+class Ui_HelpDialog:
     def setupUi(self, HelpDialog):
         HelpDialog.setObjectName("HelpDialog")
         HelpDialog.resize(720, 600)
         self.verticalLayout = QtWidgets.QVBoxLayout(HelpDialog)
+        self.verticalLayout.setContentsMargins(20, 20, 20, 20)
+        self.verticalLayout.setSpacing(12)
         self.verticalLayout.setObjectName("verticalLayout")
         self.browser = QtWidgets.QTextBrowser(parent=HelpDialog)
         self.browser.setOpenExternalLinks(True)
@@ -31,3 +33,14 @@ class Ui_HelpDialog(object):
     def retranslateUi(self, HelpDialog):
         _translate = QtCore.QCoreApplication.translate
         HelpDialog.setWindowTitle(_translate("HelpDialog", "Negar-GUI Help"))
+
+
+if __name__ == "__main__":
+    import sys
+
+    app = QtWidgets.QApplication(sys.argv)
+    HelpDialog = QtWidgets.QDialog()
+    ui = Ui_HelpDialog()
+    ui.setupUi(HelpDialog)
+    HelpDialog.show()
+    sys.exit(app.exec())

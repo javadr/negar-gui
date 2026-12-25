@@ -91,7 +91,7 @@ If a Persian keyboard layout is installed, Negar switches to it when it starts a
 The standalone executable includes Tesseract with English, Persian and German data. With a pip install you need your own: `pacman -S tesseract tesseract-data-fas tesseract-data-eng tesseract-data-deu`, or `apt install tesseract-ocr tesseract-ocr-fas tesseract-ocr-eng tesseract-ocr-deu`. On Wayland the screenshot is taken through the desktop's screenshot portal (GNOME and KDE have it; on other compositors install `xdg-desktop-portal-wlr`).
 
 ### Read aloud
-*Speech → Read Aloud* (Ctrl+Shift+R, or the speaker button in the toolbar) reads the selection, or the whole text, of the box you last worked in, in Persian, offline. Each box also has its own speaker button in its top-left corner that reads just that box. Nothing is sent to a cloud, and the sentence being read is highlighted. While reading, the buttons turn into Stop; press again to stop.
+*Speech → Read Aloud* (Ctrl+Shift+R) reads the selection, or the whole text, of the box you last worked in, in Persian, offline. Each box also has its own speaker button above it that reads just that box. Nothing is sent to a cloud, and the sentence being read is highlighted. While reading, the buttons turn into Stop; press again to stop.
 The standalone executable includes the Tiny voice (about 35 MB, no download, nothing to install); the other voices need a pip install. Pick the voice in *Speech → Voice*; the choice is remembered:
 
 | Voice | Install | Download | Notes |

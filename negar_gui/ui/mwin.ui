@@ -23,43 +23,69 @@
    <bool>false</bool>
   </property>
   <property name="styleSheet">
-   <string notr="true">QFrame {
-	border: none;
-	margin: 0px;
-	padding: 0px;
+   <string notr="true">QTextEdit, QPlainTextEdit {
+	border: 1px solid rgba(128, 128, 128, 90);
+	border-radius: 12px;
+	padding: 10px;
+}
+QTextEdit:focus, QPlainTextEdit:focus {
+	border-color: #c47d4a;
+}
+QLineEdit, QComboBox, QDialogButtonBox QPushButton {
+	border-radius: 8px;
+	min-height: 24px;
+}
+#input_editor_label, #output_editor_label {
+	font-weight: 600;
+	padding: 0px 4px;
+}
+#centralwidget QCheckBox {
+	margin: 0px 4px;
+}
+#centralwidget QPushButton {
+	border-radius: 8px;
+	min-height: 20px;
+	padding: 6px 12px;
+}
+#centralwidget QPushButton[flat="true"] {
+	padding: 6px 7px;
+}
+#centralwidget QPushButton[flat="true"]:hover {
+	background: rgba(128, 128, 128, 45);
+}
+#centralwidget QPushButton[flat="true"]:pressed, #centralwidget QPushButton[flat="true"]:checked {
+	background: rgba(196, 125, 74, 60);
+}
+#centralwidget QPushButton[flat="true"]:focus {
+	border: 1px solid #c47d4a;
+	padding: 5px 6px;
+}
+QSplitter::handle {
+	background: transparent;
 }</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <property name="enabled">
-    <bool>true</bool>
-   </property>
-   <property name="sizePolicy">
-    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-     <horstretch>0</horstretch>
-     <verstretch>0</verstretch>
-    </sizepolicy>
-   </property>
-   <property name="focusPolicy">
-    <enum>Qt::FocusPolicy::StrongFocus</enum>
-   </property>
-   <property name="layoutDirection">
-    <enum>Qt::LayoutDirection::LeftToRight</enum>
-   </property>
-   <property name="autoFillBackground">
-    <bool>true</bool>
-   </property>
-   <layout class="QGridLayout" name="gridLayout_6">
-    <item row="0" column="0">
-     <widget class="QFrame" name="frame_6">
-      <property name="frameShape">
-       <enum>QFrame::Shape::StyledPanel</enum>
-      </property>
-      <property name="frameShadow">
-       <enum>QFrame::Shadow::Raised</enum>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout">
+   <layout class="QVBoxLayout" name="central_layout">
+    <property name="spacing">
+     <number>12</number>
+    </property>
+    <property name="leftMargin">
+     <number>16</number>
+    </property>
+    <property name="topMargin">
+     <number>12</number>
+    </property>
+    <property name="rightMargin">
+     <number>16</number>
+    </property>
+    <property name="bottomMargin">
+     <number>12</number>
+    </property>
+    <item>
+     <widget class="QWidget" name="toolbar">
+      <layout class="QHBoxLayout" name="toolbar_layout">
        <property name="spacing">
-        <number>0</number>
+        <number>8</number>
        </property>
        <property name="leftMargin">
         <number>0</number>
@@ -74,20 +100,225 @@
         <number>0</number>
        </property>
        <item>
-        <widget class="QFrame" name="frame">
+        <widget class="QPushButton" name="llm_btn">
+         <property name="toolTip">
+          <string>Fix grammar with AI</string>
+         </property>
+         <property name="icon">
+          <iconset resource="../resources/resource.qrc">
+           <normaloff>:/images/icons/ai.svg</normaloff>:/images/icons/ai.svg</iconset>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="prompt_combo">
          <property name="sizePolicy">
-          <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
-           <horstretch>0</horstretch>
+          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+           <horstretch>1</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
+         <property name="minimumSize">
+          <size>
+           <width>150</width>
+           <height>0</height>
+          </size>
          </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
+         <property name="maximumSize">
+          <size>
+           <width>360</width>
+           <height>16777215</height>
+          </size>
          </property>
-         <layout class="QGridLayout" name="gridLayout_5">
+         <property name="sizeAdjustPolicy">
+          <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
+         </property>
+         <property name="minimumContentsLength">
+          <number>12</number>
+         </property>
+         <property name="maxVisibleItems">
+          <number>14</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="toolbar_spacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="font_slider_label">
+         <property name="text">
+          <string>&amp;Font Size</string>
+         </property>
+         <property name="buddy">
+          <cstring>font_slider</cstring>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSlider" name="font_slider">
+         <property name="minimumSize">
+          <size>
+           <width>100</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>140</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="minimum">
+          <number>10</number>
+         </property>
+         <property name="maximum">
+          <number>84</number>
+         </property>
+         <property name="value">
+          <number>20</number>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="view_layout">
+         <property name="spacing">
+          <number>2</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QPushButton" name="vertical_btn">
+           <property name="toolTip">
+            <string>vertical view</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../resources/resource.qrc">
+             <normaloff>:/images/icons/vertical.svg</normaloff>:/images/icons/vertical.svg</iconset>
+           </property>
+           <property name="flat">
+            <bool>true</bool>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+           <property name="autoExclusive">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="horizontal_btn">
+           <property name="toolTip">
+            <string>horizontal view</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../resources/resource.qrc">
+             <normaloff>:/images/icons/horizontal.svg</normaloff>:/images/icons/horizontal.svg</iconset>
+           </property>
+           <property name="flat">
+            <bool>true</bool>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="autoExclusive">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="autoedit_chkbox">
+         <property name="text">
+          <string>Real-&amp;time Edit</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="edit_btn">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="text">
+          <string>E&amp;dit</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QSplitter" name="inout_splitter">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>0</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Horizontal</enum>
+      </property>
+      <property name="handleWidth">
+       <number>12</number>
+      </property>
+      <property name="childrenCollapsible">
+       <bool>false</bool>
+      </property>
+      <widget class="QWidget" name="input_pane">
+       <layout class="QVBoxLayout" name="input_pane_layout">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="input_pane_header">
+          <property name="spacing">
+           <number>2</number>
+          </property>
           <property name="leftMargin">
            <number>0</number>
           </property>
@@ -100,361 +331,222 @@
           <property name="bottomMargin">
            <number>0</number>
           </property>
-          <item row="0" column="0">
-           <widget class="QFrame" name="frame_2">
-            <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
+          <item>
+           <widget class="QLabel" name="input_editor_label">
+            <property name="text">
+             <string>&amp;Original:</string>
             </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+            <property name="buddy">
+             <cstring>input_editor</cstring>
             </property>
-            <layout class="QGridLayout" name="gridLayout_4">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <property name="spacing">
-              <number>0</number>
-             </property>
-             <item row="0" column="0">
-              <widget class="QPushButton" name="reset_btn">
-               <property name="toolTip">
-                <string>Reset Ctrl+R</string>
-               </property>
-               <property name="styleSheet">
-                <string notr="true"/>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/reset.svg</normaloff>:/images/icons/reset.svg</iconset>
-               </property>
-               <property name="shortcut">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="1">
-              <widget class="QPushButton" name="copy_btn">
-               <property name="toolTip">
-                <string>Copy Ctrl+C</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/copy.svg</normaloff>:/images/icons/copy.svg</iconset>
-               </property>
-               <property name="shortcut">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="2">
-              <widget class="QPushButton" name="paste_btn">
-               <property name="toolTip">
-                <string>Paste Ctrl+V</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/paste.svg</normaloff>:/images/icons/paste.svg</iconset>
-               </property>
-               <property name="shortcut">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="3">
-              <widget class="QPushButton" name="qrcode_btn">
-               <property name="toolTip">
-                <string>QR Code (hold Shift for input text)</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/qr.svg</normaloff>:/images/icons/qr.svg</iconset>
-               </property>
-               <property name="shortcut">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="4">
-              <widget class="QPushButton" name="vertical_btn">
-               <property name="toolTip">
-                <string>vertical view</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/vertical.svg</normaloff>:/images/icons/vertical.svg</iconset>
-               </property>
-               <property name="shortcut">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-              <item row="0" column="5">
-               <widget class="QPushButton" name="horizontal_btn">
-                <property name="toolTip">
-                 <string>horizontal view</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="icon">
-                 <iconset resource="../resources/resource.qrc">
-                  <normaloff>:/images/icons/horizontal.svg</normaloff>:/images/icons/horizontal.svg</iconset>
-                </property>
-                <property name="shortcut">
-                 <string notr="true"/>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="6">
-               <widget class="QPushButton" name="llm_btn">
-                <property name="toolTip">
-                 <string>Fix grammar with AI</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="shortcut">
-                 <string notr="true"/>
-                </property>
-               </widget>
-              </item>
-             </layout>
            </widget>
           </item>
-          <item row="0" column="1">
-           <spacer name="horizontalSpacer">
+          <item>
+           <spacer name="input_spacer">
             <property name="orientation">
              <enum>Qt::Orientation::Horizontal</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
-              <width>210</width>
+              <width>0</width>
               <height>20</height>
              </size>
             </property>
            </spacer>
           </item>
-          <item row="0" column="2">
-           <spacer name="horizontalSpacer_2">
+          <item>
+           <widget class="QPushButton" name="paste_btn">
+            <property name="toolTip">
+             <string>Paste Ctrl+V</string>
+            </property>
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/paste.svg</normaloff>:/images/icons/paste.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="screen_btn">
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/ocr_screen.svg</normaloff>:/images/icons/ocr_screen.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="clipboard_btn">
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/ocr_clipboard.svg</normaloff>:/images/icons/ocr_clipboard.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="input_speak_btn">
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/speak.svg</normaloff>:/images/icons/speak.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="reset_btn">
+            <property name="toolTip">
+             <string>Reset Ctrl+R</string>
+            </property>
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/reset.svg</normaloff>:/images/icons/reset.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTextEdit" name="input_editor">
+          <property name="placeholderText">
+           <string>Type or paste Persian text</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="output_pane">
+       <layout class="QVBoxLayout" name="output_pane_layout">
+        <property name="spacing">
+         <number>6</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="output_pane_header">
+          <property name="spacing">
+           <number>2</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="output_editor_label">
+            <property name="text">
+             <string>Re&amp;vision:</string>
+            </property>
+            <property name="buddy">
+             <cstring>output_editor</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="comparative_output_chkbox">
+            <property name="text">
+             <string>Com&amp;parative Mode</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="markdown_chkbox">
+            <property name="text">
+             <string>&amp;Markdown</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="output_spacer">
             <property name="orientation">
              <enum>Qt::Orientation::Horizontal</enum>
             </property>
             <property name="sizeHint" stdset="0">
              <size>
-              <width>210</width>
+              <width>0</width>
               <height>20</height>
              </size>
             </property>
            </spacer>
           </item>
-          <item row="0" column="3">
-           <widget class="QFrame" name="frame_4">
-            <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
+          <item>
+           <widget class="QPushButton" name="output_speak_btn">
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/speak.svg</normaloff>:/images/icons/speak.svg</iconset>
             </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+            <property name="flat">
+             <bool>true</bool>
             </property>
-            <layout class="QGridLayout" name="gridLayout_3">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <property name="verticalSpacing">
-              <number>0</number>
-             </property>
-             <item row="0" column="0">
-              <widget class="QLabel" name="font_slider_label">
-               <property name="text">
-                <string>&amp;Font Size</string>
-               </property>
-               <property name="buddy">
-                <cstring>font_slider</cstring>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="1">
-              <widget class="QSlider" name="font_slider">
-               <property name="minimum">
-                <number>10</number>
-               </property>
-               <property name="maximum">
-                <number>84</number>
-               </property>
-               <property name="value">
-                <number>20</number>
-               </property>
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-              </widget>
-             </item>
-            </layout>
            </widget>
           </item>
-          <item row="0" column="4">
-           <widget class="QFrame" name="frame_3">
-            <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
+          <item>
+           <widget class="QPushButton" name="qrcode_btn">
+            <property name="toolTip">
+             <string>QR Code (hold Shift for input text)</string>
             </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/qr.svg</normaloff>:/images/icons/qr.svg</iconset>
             </property>
-            <layout class="QGridLayout" name="gridLayout_7">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <property name="verticalSpacing">
-              <number>0</number>
-             </property>
-             <item row="0" column="1">
-              <widget class="QPushButton" name="edit_btn">
-               <property name="enabled">
-                <bool>false</bool>
-               </property>
-               <property name="text">
-                <string>E&amp;dit</string>
-               </property>
-               <property name="icon">
-                <iconset resource="../resources/resource.qrc">
-                 <normaloff>:/images/icons/edit.svg</normaloff>:/images/icons/edit.svg</iconset>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="0">
-              <widget class="QCheckBox" name="autoedit_chkbox">
-               <property name="layoutDirection">
-                <enum>Qt::LayoutDirection::RightToLeft</enum>
-               </property>
-               <property name="text">
-                <string>Real-&amp;time Edit</string>
-               </property>
-               <property name="checked">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-            </layout>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="copy_btn">
+            <property name="toolTip">
+             <string>Copy Ctrl+C</string>
+            </property>
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/copy.svg</normaloff>:/images/icons/copy.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
          </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="frame_5">
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <layout class="QGridLayout" name="gridLayout_2">
-          <item row="0" column="0">
-           <layout class="QGridLayout" name="gridLayout">
-            <item row="0" column="0">
-             <widget class="QLabel" name="input_editor_label">
-              <property name="text">
-               <string>&amp;Original:</string>
-              </property>
-              <property name="buddy">
-               <cstring>input_editor</cstring>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="0">
-             <widget class="QTextEdit" name="input_editor"/>
-            </item>
-            <item row="2" column="0">
-             <layout class="QHBoxLayout" name="output_lbl_comp_chk_layout">
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout">
-                <item>
-                 <widget class="QLabel" name="output_editor_label">
-                  <property name="text">
-                   <string>Re&amp;vision:</string>
-                  </property>
-                  <property name="buddy">
-                   <cstring>output_editor</cstring>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QCheckBox" name="comparative_output_chkbox">
-                  <property name="text">
-                   <string>Com&amp;parative Mode</string>
-                  </property>
-                  <property name="tristate">
-                   <bool>false</bool>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <spacer name="output_spacer">
-                <property name="orientation">
-                 <enum>Qt::Orientation::Horizontal</enum>
-                </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>40</width>
-                  <height>20</height>
-                 </size>
-                </property>
-               </spacer>
-              </item>
-             </layout>
-            </item>
-            <item row="3" column="0">
-             <widget class="QTextEdit" name="output_editor"/>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-      </layout>
+        </item>
+        <item>
+         <widget class="QTextEdit" name="output_editor">
+          <property name="placeholderText">
+           <string>The corrected text appears here</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
      </widget>
     </item>
    </layout>

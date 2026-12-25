@@ -9,10 +9,12 @@
 from PyQt6 import QtCore, QtWidgets
 
 
-class Ui_AboutDialog(object):
+class Ui_AboutDialog:
     def setupUi(self, AboutDialog):
         AboutDialog.setObjectName("AboutDialog")
         self.verticalLayout = QtWidgets.QVBoxLayout(AboutDialog)
+        self.verticalLayout.setContentsMargins(20, 20, 20, 20)
+        self.verticalLayout.setSpacing(12)
         self.verticalLayout.setObjectName("verticalLayout")
         self.logo_label = QtWidgets.QLabel(parent=AboutDialog)
         self.logo_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
@@ -73,3 +75,14 @@ class Ui_AboutDialog(object):
                 '<a href="{repo}">Home page</a> · <a href="{repo}/issues">Report bugs</a> · <a href="{repo}#donation">Donate</a>',
             )
         )
+
+
+if __name__ == "__main__":
+    import sys
+
+    app = QtWidgets.QApplication(sys.argv)
+    AboutDialog = QtWidgets.QDialog()
+    ui = Ui_AboutDialog()
+    ui.setupUi(AboutDialog)
+    AboutDialog.show()
+    sys.exit(app.exec())

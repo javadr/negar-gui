@@ -9,12 +9,13 @@
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 
-class Ui_UsageDialog(object):
+class Ui_UsageDialog:
     def setupUi(self, UsageDialog):
         UsageDialog.setObjectName("UsageDialog")
         UsageDialog.resize(680, 500)
         self.verticalLayout = QtWidgets.QVBoxLayout(UsageDialog)
-        self.verticalLayout.setSpacing(4)
+        self.verticalLayout.setContentsMargins(20, 20, 20, 20)
+        self.verticalLayout.setSpacing(8)
         self.verticalLayout.setObjectName("verticalLayout")
         self.headline = QtWidgets.QLabel(parent=UsageDialog)
         font = QtGui.QFont()
@@ -27,6 +28,7 @@ class Ui_UsageDialog(object):
         self.subtitle.setObjectName("subtitle")
         self.verticalLayout.addWidget(self.subtitle)
         self.message = QtWidgets.QLabel(parent=UsageDialog)
+        self.message.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.message.setVisible(False)
         self.message.setWordWrap(True)
         self.message.setObjectName("message")

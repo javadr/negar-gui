@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'promptedit.ui'
+# Form implementation generated from reading ui file 'negar_gui/ui/promptedit.ui'
 #
 # Created by: PyQt6 UI code generator 6.11.0
 #
@@ -14,6 +14,8 @@ class Ui_PromptEditDialog:
         PromptEditDialog.setObjectName("PromptEditDialog")
         PromptEditDialog.resize(640, 420)
         self.formLayout = QtWidgets.QFormLayout(PromptEditDialog)
+        self.formLayout.setContentsMargins(20, 20, 20, 20)
+        self.formLayout.setSpacing(12)
         self.formLayout.setObjectName("formLayout")
         self.name_label = QtWidgets.QLabel(parent=PromptEditDialog)
         self.name_label.setObjectName("name_label")

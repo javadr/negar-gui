@@ -14,6 +14,11 @@
    <string>Negar-GUI Help</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>20</number></property>
+   <property name="topMargin"><number>20</number></property>
+   <property name="rightMargin"><number>20</number></property>
+   <property name="bottomMargin"><number>20</number></property>
    <item>
     <widget class="QTextBrowser" name="browser">
      <property name="openExternalLinks">
