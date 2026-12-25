@@ -22,6 +22,10 @@
         <translation>کد QR متن اصلی</translation>
     </message>
     <message>
+        <source>AI prompt</source>
+        <translation>پرامپت دستیار</translation>
+    </message>
+    <message>
         <source>Type or paste Persian text</source>
         <translation>متن فارسی را بنویسید یا بچسبانید</translation>
     </message>

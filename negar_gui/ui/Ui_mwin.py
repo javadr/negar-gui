@@ -638,6 +638,7 @@ class Ui_MainWindow:
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "Negar"))
         self.llm_btn.setToolTip(_translate("MainWindow", "Fix grammar with AI"))
+        self.prompt_combo.setAccessibleName(_translate("MainWindow", "AI prompt"))
         self.font_slider_label.setText(_translate("MainWindow", "&Font Size"))
         self.vertical_btn.setToolTip(_translate("MainWindow", "Side-by-Side View"))
         self.horizontal_btn.setToolTip(_translate("MainWindow", "Stacked View"))

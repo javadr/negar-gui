@@ -121,6 +121,9 @@ QSplitter::handle {
        </item>
        <item>
         <widget class="QComboBox" name="prompt_combo">
+         <property name="accessibleName">
+          <string>AI prompt</string>
+         </property>
          <property name="sizePolicy">
           <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
            <horstretch>1</horstretch>
