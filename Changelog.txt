@@ -1,4 +1,19 @@
 # Changelog
+## [1.7.1] - 2026-12-25
+### Changed
+- Redesigned main window: each box has its own buttons above it, and the top bar keeps only the AI prompt, font size, layout and real-time edit controls.
+- One copper accent colour in the dark and light themes, and consistent spacing in the dialogs.
+- The toolbar's Read Aloud button is gone; each box has its own, and Ctrl+Shift+R still works.
+
+### Added
+- A QR code button for the original text (Shift+click on the other QR button still works).
+- Hints in the empty boxes, and names for the icon-only buttons in screen readers.
+
+### Fixed
+- The font size slider no longer collapses to a dot, and the prompt list is no longer cut off in narrow windows.
+- The Read Aloud button no longer covers the text.
+- The untouchable words table is readable in the light theme.
+
 ## [1.7.0] - 2026-12-25
 ### Changed
 - The Tiny voice is now Tiny Ava v2 with the Mana voice (about 35 MB). The release builds bundle it, pinned to a fixed revision.
