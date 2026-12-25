@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.7] - 2026-12-25
+### Added
+- Tests for the main window: real-time edit, clipboard on close, language, status messages and undoing Reset.
+
 ## [1.7.6] - 2026-12-25
 ### Fixed
 - A short status message no longer clears the one after it, such as "Running..." during an AI request.
