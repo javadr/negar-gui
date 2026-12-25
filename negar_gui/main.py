@@ -440,6 +440,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self._llm_spin_timer.setInterval(100)
         self._llm_spin_timer.timeout.connect(self._llm_spin_tick)
         self._status_label = QLabel()
+        self._status_timer = QTimer(self, singleShot=True)
+        self._status_timer.timeout.connect(self._status_label.clear)
         self.statusBar.addWidget(self._status_label, 1)
         self._statusBar()
         # Checks for new release
@@ -1038,8 +1040,9 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         is_persian = self.settings.get("settings", {}).get("language") == "Persian"
         message = f"\u202b{notification}\u202c" if is_persian else notification
         self._status_label.setText(message)
+        self._status_timer.stop()  # it belongs to the previous message
         if timeout:
-            QTimer.singleShot(timeout, self._status_label.clear)
+            self._status_timer.start(timeout)
         self._last_notification = notification
         self._last_timeout = timeout
 
@@ -1703,9 +1706,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
 
 
 def statusbar_timeout(self, notification, timeout=5000):
-    self._status_label.setText(notification)
-    if timeout:
-        QTimer.singleShot(timeout, self._status_label.clear)
+    self._statusBar(notification, timeout)
 
 
 def main(args=docopt(__doc__)):
