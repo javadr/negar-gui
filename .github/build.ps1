@@ -26,11 +26,12 @@ if ($Variant -ne "basic") {
 }
 
 if ($Variant -eq "ocr-tts") {
-    # Tiny Ava (~30 MB, onnxruntime, CC BY 4.0) for Read Aloud
+    # Tiny Ava v2 (~35 MB, onnxruntime, CC BY 4.0) for Read Aloud
     $tiny = Join-Path $PWD "tinyava-bundle"
     New-Item -ItemType Directory -Force -Path $tiny | Out-Null
-    foreach ($f in "tiny-ava-parisa.onnx", "tiny-ava-parisa.json") { Invoke-WebRequest "https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/onnx/$f" -OutFile "$tiny\$f" }
-    foreach ($f in "g2p_encoder.onnx", "g2p_decoder.onnx") { Invoke-WebRequest "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/$f" -OutFile "$tiny\$f" }
+    foreach ($f in "tiny-ava-v2.onnx", "tiny-ava-v2.json") { Invoke-WebRequest "https://huggingface.co/mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27dd39/onnx/$f" -OutFile "$tiny\$f" }
+    foreach ($f in "g2p_encoder.onnx", "g2p_decoder.onnx") { Invoke-WebRequest "https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/g2p/$f" -OutFile "$tiny\$f" }
+    Invoke-WebRequest "https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/lexicon_en.tsv" -OutFile "$tiny\lexicon_en.tsv"
     $extra += @("--add-data", "$tiny;tinyava")
 } else {
     $extra += @("--exclude-module", "onnxruntime")

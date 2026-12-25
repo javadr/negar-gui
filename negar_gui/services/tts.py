@@ -1,6 +1,6 @@
 """Offline Persian text-to-speech with a choice of engines (ENGINES):
 
-* tiny-ava: Tiny Ava (mehdi-hf/tiny-ava, 4.5M parameters, ONNX Runtime, no torch). Tiny (~30 MB), open repo, CPU only.
+* tiny-ava: Tiny Ava (mehdi-hf/tiny-ava, 8.2M parameters, voice Mana, ONNX Runtime, no torch). Tiny (~35 MB), open repo, CPU only.
 * cilla-lite: Cilla Lite (mehdi-hf/cilla-lite), same family and files layout as Cilla Mini, 109M parameters.
 * cilla: Cilla Mini (mehdi-hf/cilla-mini, pocket-tts based). Small (112 MB), loads fast, runs on the CPU.
 * chatterbox: Chatterbox Farsi (mehdi-hf/chatterbox-farsi, a Chatterbox fine-tune). Better voice and zero-shot cloning,
@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import unicodedata
 import urllib.request
 import wave
 from pathlib import Path
@@ -34,9 +35,7 @@ BUNDLE = Path(getattr(sys, "_MEIPASS", ".")) / "tinyava"  # the models of the st
 CILLA = "mehdi-hf/cilla-mini"
 CILLA_LITE = "mehdi-hf/cilla-lite"
 TINY = "mehdi-hf/tiny-ava"
-TINY_G2P = (
-    "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/"  # the G2P models are not on the hub
-)
+TINY_ASSETS = "https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/"  # not on the hub
 CHATTERBOX = "mehdi-hf/chatterbox-farsi"
 CHATTERBOX_BASE = "ResembleAI/chatterbox"
 CILLA_SKIP = ["phonon/*", "samples/*", "prompts/voice*.wav", "*.md", ".gitattributes"]  # Mac/browser runtimes, demos
@@ -44,13 +43,13 @@ LITE_SKIP = ["samples/*", "prompts/voice2.wav", "*.md", ".gitattributes"]  # dem
 CHATTERBOX_BASE_FILES = ["ve.pt", "s3gen.pt", "conds.pt", "grapheme_mtl_merged_expanded_v1.json", "Cangjie5_TC.json"]
 ENGINES = {
     "tiny-ava": {
-        "title": "Tiny (Tiny Ava, CPU, 30 MB)",
-        "fa": "ریز (آوای ریزمیزه، پردازنده، ۳۰ مگابایت)",
+        "title": "Tiny (Tiny Ava v2, Mana, CPU, 35 MB)",
+        "fa": "ریز (آوای ریزمیزه ۲، صدای مانا، پردازنده، ۳۵ مگابایت)",
         "packages": ("onnxruntime", "numpy"),
         "pip": "pip install onnxruntime numpy",
         "page": f"https://huggingface.co/{TINY}",
-        "files": {TINY: {"allow_patterns": ["onnx/*"]}},
-        "urls": [TINY_G2P + "g2p_encoder.onnx", TINY_G2P + "g2p_decoder.onnx"],
+        "files": {TINY: {"allow_patterns": ["onnx/tiny-ava-v2.*"]}},
+        "urls": [TINY_ASSETS + f for f in ("g2p/g2p_encoder.onnx", "g2p/g2p_decoder.onnx", "lexicon_en.tsv")],
         "license": '(CC BY 4.0: public use must say "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)".)',
         "license_fa": "(CC BY 4.0: در استفادهٔ عمومی باید نوشته شود «Powered by tiny-ava (Mehdi Allahyari / OncillaAI)».)",
     },
@@ -162,7 +161,13 @@ def _cached(name):
     from huggingface_hub import snapshot_download
 
     for repo, kw in ENGINES[name]["files"].items():
-        snapshot_download(repo, local_files_only=True, **kw)
+        snap = Path(snapshot_download(repo, local_files_only=True, **kw))
+        have = [f.relative_to(snap).as_posix() for f in snap.rglob("*") if f.is_file() or f.is_symlink()]
+        for pat in kw.get(
+            "allow_patterns", []
+        ):  # a snapshot of an older revision (other files) still counts as "found"
+            if not any(fnmatch.fnmatch(f, pat) for f in have):
+                raise FileNotFoundError(pat)
     for url in ENGINES[name].get("urls", []):
         if not _url_path(url).exists():
             raise FileNotFoundError(url)
@@ -452,8 +457,188 @@ TINY_IPA = {
     "l": "l",
     "r": "r",
     "y": "j",
+    ";": "ʒ",
 }  # from the tiny-ava README
 TINY_VOWELS = {"a", "e", "o", "i", "u", "ɑ"}
+
+
+TINY_CHARS = {
+    "\u064a": "\u06cc",
+    "\u0649": "\u06cc",
+    "\u0643": "\u06a9",
+    "\u0629": "\u0647",
+    "\u06c0": "\u0647",
+    "\u0623": "\u0627",
+    "\u0625": "\u0627",
+    "\u0671": "\u0627",
+    "\u0640": "",
+    "\u200b": "",
+    "\u200d": "",
+    "\ufeff": "",
+    "\u00a0": " ",
+    "،": ",",
+    "؟": "?",
+    "؛": ";",
+    "«": '"',
+    "»": '"',
+    "‘": "'",
+    "’": "'",
+    "“": '"',
+    "”": '"',
+    "–": "—",
+    "―": "—",
+}  # the demo's character map (tiny-ava/demo/worker.js)
+TINY_PUNCT = set(",.?!;:\"'()—…")
+
+
+PERSIAN = re.compile(r"[\u0600-\u06FF]")
+TINY_ACRONYMS = {"AI", "UI", "UX", "ID", "OS", "TV", "PC", "OK", "FT"}
+TINY_EN_LETTERS = {
+    "a": "ˈeɪ",
+    "b": "b ˈiː",
+    "c": "s ˈiː",
+    "d": "d ˈiː",
+    "e": "ˈiː",
+    "f": "ˈɛ f",
+    "g": "dʒ ˈiː",
+    "h": "ˈeɪ tʃ",
+    "i": "ˈaɪ",
+    "j": "dʒ ˈeɪ",
+    "k": "k ˈeɪ",
+    "l": "ˈɛ l",
+    "m": "ˈɛ m",
+    "n": "ˈɛ n",
+    "o": "ˈoʊ",
+    "p": "p ˈiː",
+    "q": "k j ˈuː",
+    "r": "ˈɑːɹ",
+    "s": "ˈɛ s",
+    "t": "t ˈiː",
+    "u": "j ˈuː",
+    "v": "v ˈiː",
+    "w": "d ˈʌ b əl j uː",
+    "x": "ˈɛ k s",
+    "y": "w ˈaɪ",
+    "z": "z ˈiː",
+}  # letter names, for acronyms the lexicon lacks
+TINY_SPELL = {
+    "tion": "ʃ ə n",
+    "ch": "tʃ",
+    "sh": "ʃ",
+    "th": "θ",
+    "ph": "f",
+    "ng": "ŋ",
+    "ee": "iː",
+    "ea": "iː",
+    "oo": "uː",
+    "ou": "aʊ",
+    "ow": "aʊ",
+    "ai": "eɪ",
+    "ay": "eɪ",
+    "ck": "k",
+}
+TINY_LETTER = dict(
+    zip(
+        "abcdefghijklmnopqrstuvwxyz",
+        [
+            "æ",
+            "b",
+            "k",
+            "d",
+            "ɛ",
+            "f",
+            "ɡ",
+            "h",
+            "ɪ",
+            "dʒ",
+            "k",
+            "l",
+            "m",
+            "n",
+            "ɑː",
+            "p",
+            "k",
+            "ɹ",
+            "s",
+            "t",
+            "ʌ",
+            "v",
+            "w",
+            "k s",
+            "j",
+            "z",
+        ],
+    )
+)
+
+
+def _tiny_spell(word):
+    """Rough English spelling rules for a word the lexicon lacks (same as the demo's)."""
+    out, i = [], 0
+    while i < len(word):
+        key = next((k for k in TINY_SPELL if word.startswith(k, i)), None)
+        if key:
+            out.append(TINY_SPELL[key])
+            i += len(key)
+        else:
+            out.append(TINY_LETTER.get(word[i], ""))
+            i += 1
+    return " ".join(x for x in out if x)
+
+
+def _tiny_spans(piece):
+    """(language, text) runs: Persian or English, by the letters of each word."""
+    has_fa, has_en = PERSIAN.search(piece), re.search("[A-Za-z]", piece)
+    if not has_en or not has_fa:
+        return [("en" if has_en else "fa", piece)]
+    spans, lang = [], None
+    for tok in piece.split():
+        new = "fa" if PERSIAN.search(tok) else "en" if re.search("[A-Za-z]", tok) else lang or "fa"
+        if spans and new == lang:
+            spans[-1][1].append(tok)
+        else:
+            spans.append((new, [tok]))
+        lang = new
+    return [(lang, " ".join(toks)) for lang, toks in spans]
+
+
+def _tiny_normalize(text):
+    text = "".join(TINY_CHARS.get(c, c) for c in unicodedata.normalize("NFC", text))
+    text = re.sub("[\u064b-\u064d\u0652-\u065f\u0670]", "", text)  # diacritics
+    text = re.sub(r"\.{3,}", "…", text)
+    text = re.sub(r"-{2,}|\s-\s", "—", text)
+    text = re.sub("\u200c+", "\u200c", text)
+    text = re.sub("\\s+\u200c|\u200c\\s+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _tiny_sentences(text):
+    """Sentences, long ones (over 95 characters) cut at commas so the first audio comes sooner."""
+    out = []
+    for s in re.split(r"(?:(?<=[.!؟?…])|(?<=[.!؟?…][\"')\]»]))\s+", " ".join(text.split())):
+        if not re.search(r"[^\W_]", s):
+            continue
+        clauses = [c for c in re.split(r"(?<=[،,؛;:—])\s+", s) if re.search(r"[^\W_]", c)] if len(s) > 95 else [s]
+        out += clauses if len(clauses) > 1 else [s]
+    return out
+
+
+def _tiny_pieces(text):
+    """(is_punctuation, text) pieces; an apostrophe inside a word and a separator inside a number stay in the text."""
+    pieces, start = [], 0
+    for i, ch in enumerate(text):
+        if ch not in TINY_PUNCT:
+            continue
+        prev, nxt = text[i - 1 : i], text[i + 1 : i + 2]
+        if (ch == "'" and prev.isalnum() and nxt.isalnum()) or (ch in ".,:" and prev.isdigit() and nxt.isdigit()):
+            continue
+        if text[start:i].strip():
+            pieces.append((False, text[start:i].strip()))
+        pieces.append((True, ch))
+        start = i + 1
+    if text[start:].strip():
+        pieces.append((False, text[start:].strip()))
+    return pieces
 
 
 def _load_tiny():
@@ -461,12 +646,11 @@ def _load_tiny():
     import onnxruntime as ort
 
     snap = BUNDLE if FROZEN else _snap(TINY) / "onnx"
-    g2p = [
-        ort.InferenceSession(str(BUNDLE / u.rsplit("/", 1)[1] if FROZEN else _url_path(u)))
-        for u in ENGINES["tiny-ava"]["urls"]
-    ]
-    model = ort.InferenceSession(str(snap / "tiny-ava-parisa.onnx"))
-    symbols = json.loads((snap / "tiny-ava-parisa.json").read_text(encoding="utf-8"))["symbols"]
+    files = [BUNDLE / u.rsplit("/", 1)[1] if FROZEN else _url_path(u) for u in ENGINES["tiny-ava"]["urls"]]
+    g2p = [ort.InferenceSession(str(f)) for f in files[:2]]
+    lexicon = dict(line.split("\t", 1) for line in files[2].read_text(encoding="utf-8").splitlines() if "\t" in line)
+    model = ort.InferenceSession(str(snap / "tiny-ava-v2.onnx"))
+    symbols = json.loads((snap / "tiny-ava-v2.json").read_text(encoding="utf-8"))["symbols"]
     sym2id, phones = {s: i for i, s in enumerate(symbols)}, set(symbols[17:])
 
     def phonemes(text):
@@ -490,19 +674,13 @@ def _load_tiny():
             out.append(nxt)
         return bytes(i - 3 for i in out[1:] if 3 <= i <= 258).decode("utf-8", errors="ignore").strip()
 
-    def speak(seg):
-        text = " ".join(seg.split())
-        if not re.search(r"[\u0600-\u06FF]", text):
-            return
-        syms, stress = ["<bos>"], [0]
-        for word in phonemes(text).split():
-            if syms[-1] in phones:
-                syms.append("<sp>")
-                stress.append(0)
+    def fa_words(span):
+        words = []
+        for word in phonemes(span).split():
             stem, ez = (
                 (word[:-3], "ye") if word.endswith("-ye") else (word[:-2], "e") if word.endswith("-e") else (word, "")
             )
-            stem = stem.replace("-", "")
+            stem = stem.replace("-", "").replace("zh", ";")
             if len(stem) >= 2 and stem[0] == "?" and stem[1] in "aAeoiu":
                 stem = stem[1:]
             phs = [[TINY_IPA[c], 0] for c in stem if c in TINY_IPA]
@@ -511,22 +689,77 @@ def _load_tiny():
                     ph[1] = 1
                     break
             phs += [[TINY_IPA[c], 2 if TINY_IPA[c] in TINY_VOWELS else 0] for c in ez if c in TINY_IPA]
-            syms += [p for p, _ in phs]
-            stress += [lvl for _, lvl in phs]
-        syms += [".", "<eos>"]
-        stress += [0, 0]
-        audio, _ = model.run(
-            None,
-            {
-                "tokens": np.array([[sym2id[s] for s in syms]], dtype=np.int64),
-                "stress": np.array([stress], dtype=np.int64),
-                "voice": np.array([0], dtype=np.int64),
-                "speed": np.array([1.0], dtype=np.float32),
-                "pitch_shift": np.array([0.0], dtype=np.float32),
-                "pitch_range": np.array([1.05], dtype=np.float32),
-            },
-        )
-        yield audio[0]
+            if phs:
+                words.append(phs)
+        return words
+
+    def en_words(span):
+        words = []
+        for w in re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", re.sub(r"([a-z])([A-Z])", r"\1 \2", span)):
+            low = w.lower()
+            ipa = lexicon.get(low)
+            if ipa is None:
+                if (2 <= len(w) <= 4 and w.isupper() and not re.search("[AEIOU]", w)) or w in TINY_ACRONYMS:
+                    ipa = " ".join(TINY_EN_LETTERS[c] for c in low)
+                elif low.endswith("s") and low[:-1] in lexicon:
+                    ipa = lexicon[low[:-1]] + " z"
+                elif low.endswith("ing") and (low[:-3] in lexicon or low[:-3] + "e" in lexicon):
+                    ipa = (lexicon.get(low[:-3]) or lexicon[low[:-3] + "e"]) + " ɪ ŋ"
+                elif low.endswith("ed") and (low[:-2] in lexicon or low[:-2] + "e" in lexicon):
+                    ipa = (lexicon.get(low[:-2]) or lexicon[low[:-2] + "e"]) + " d"
+                else:
+                    ipa = _tiny_spell(low)
+            units = []
+            for u in ipa.split():
+                lvl = 1 if u[0] == "ˈ" else 2 if u[0] == "ˌ" else 0
+                u = u.lstrip("ˈˌ")
+                if u in phones:
+                    units.append([u, lvl])
+            if units:
+                words.append(units)
+        return words
+
+    def phonemize(
+        sentence,
+    ):  # the demo's front end (tiny-ava/demo/worker.js): the model needs the punctuation to phrase
+        text = _tiny_normalize(sentence if sentence[-1] in ".!؟?…،,;؛:" else sentence + ".")
+        syms, stress = ["<bos>"], [0]
+        for is_punct, piece in _tiny_pieces(text):
+            if is_punct:
+                if syms[-1] != piece and piece in sym2id:
+                    syms.append(piece)
+                    stress.append(0)
+                continue
+            for lang, span in _tiny_spans(piece):
+                for phs in fa_words(span) if lang == "fa" else en_words(span):
+                    if syms[-1] in phones:
+                        syms.append("<sp>")
+                        stress.append(0)
+                    syms += [q for q, _ in phs]
+                    stress += [lvl for _, lvl in phs]
+        syms.append("<eos>")
+        stress.append(0)
+        return syms, stress
+
+    def speak(seg):
+        for sentence in _tiny_sentences(seg):
+            syms, stress = phonemize(sentence)
+            if not any(x in phones for x in syms):
+                continue
+            audio, _ = model.run(
+                None,
+                {
+                    "tokens": np.array([[sym2id[x] for x in syms]], dtype=np.int64),
+                    "stress": np.array([stress], dtype=np.int64),
+                    "voice": np.array(
+                        [2 if PERSIAN.search(sentence) else 3], dtype=np.int64
+                    ),  # Mana, Maya for English only
+                    "speed": np.array([1.0], dtype=np.float32),
+                    "pitch_shift": np.array([0.0], dtype=np.float32),
+                    "pitch_range": np.array([1.05], dtype=np.float32),
+                },
+            )
+            yield audio[0]
 
     return speak, 24000
 

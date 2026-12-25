@@ -115,13 +115,14 @@ compile-nuitka: setup ver ## Build a standalone binary with nuitka3
 TESSDATA ?= /usr/share/tessdata
 
 # Tiny Ava voice bundled into the exe for Read Aloud (no torch-based voice is)
-TINYAVA_HF = https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/onnx/
-TINYAVA_GH = https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/
+TINYAVA_HF = https://huggingface.co/mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27dd39/onnx/
+TINYAVA_GH = https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/g2p/
 
 tinyava-bundle:
 	mkdir -p $@
-	for f in tiny-ava-parisa.onnx tiny-ava-parisa.json; do curl -fsSL $(TINYAVA_HF)$$f -o $@/$$f; done
+	for f in tiny-ava-v2.onnx tiny-ava-v2.json; do curl -fsSL $(TINYAVA_HF)$$f -o $@/$$f; done
 	for f in g2p_encoder.onnx g2p_decoder.onnx; do curl -fsSL $(TINYAVA_GH)$$f -o $@/$$f; done
+	curl -fsSL $(TINYAVA_GH)../lexicon_en.tsv -o $@/lexicon_en.tsv
 
 .PHONY: compile-pyinstaller
 compile-pyinstaller: setup ver tinyava-bundle ## Build a standalone binary with PyInstaller

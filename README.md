@@ -92,21 +92,25 @@ The standalone executable includes Tesseract with English, Persian and German da
 
 ### Read aloud
 *Speech → Read Aloud* (Ctrl+Shift+R, or the speaker button in the toolbar) reads the selection, or the whole text, of the box you last worked in, in Persian, offline. Each box also has its own speaker button in its top-left corner that reads just that box. Nothing is sent to a cloud, and the sentence being read is highlighted. While reading, the buttons turn into Stop; press again to stop.
-The standalone executable includes the Tiny voice (about 30 MB, no download, nothing to install); the other voices need a pip install. Pick the voice in *Speech → Voice*; the choice is remembered:
+The standalone executable includes the Tiny voice (about 35 MB, no download, nothing to install); the other voices need a pip install. Pick the voice in *Speech → Voice*; the choice is remembered:
 
 | Voice | Install | Download | Notes |
 |---|---|---|---|
-| **Tiny**: [Tiny Ava](https://huggingface.co/mehdi-hf/tiny-ava) | `pip install onnxruntime numpy` or `pip install "negar-gui[tts-tiny]"` | about 30 MB | CPU only, no torch, not gated, no login. One voice (Parisa), plainer quality. CC BY 4.0; public use must display "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)". |
+| **Tiny**: [Tiny Ava](https://huggingface.co/mehdi-hf/tiny-ava) | `pip install onnxruntime numpy` or `pip install "negar-gui[tts-tiny]"` | about 35 MB | CPU only, no torch, not gated, no login. One voice (Mana, Persian only), plainer quality. CC BY 4.0; public use must display "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)". |
 | **Fast**: [Cilla Mini](https://huggingface.co/mehdi-hf/cilla-mini) (default) | `pip install --extra-index-url https://download.pytorch.org/whl/cpu torch "pocket-tts>=4.0.1"` or `pip install --extra-index-url https://download.pytorch.org/whl/cpu "negar-gui[tts]"` | about 112 MB | Runs on the CPU, loads in seconds, about 1 GB RAM. CC BY-NC 4.0. |
 | **Balanced**: [Cilla Lite](https://huggingface.co/mehdi-hf/cilla-lite) | same packages as Fast | about 450 MB | Same engine as Fast (CPU), a bigger model. CC BY-NC 4.0. |
 | **High quality**: [Chatterbox Farsi](https://huggingface.co/mehdi-hf/chatterbox-farsi) | `pip install chatterbox-tts "setuptools<81"` or `pip install "negar-gui[tts-hq]"` | about 3 GB | Better voice, but slow to load; wants an NVIDIA GPU (on the CPU it is much slower than real time). Non-commercial license; public use must display "Powered by OncillaAI Chatterbox Farsi"; output carries an inaudible watermark. |
 
-Python 3.10+. Either model is gated: open its page and accept the terms, create a *Read* token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), then run `hf auth login --token <your token>`. The model downloads the first time you press Read Aloud, with a progress bar, and loads in the background when Negar starts. Only Persian letters are read: write English words and numbers in Persian.
+Python 3.10+. Either model is gated: open its page and accept the terms, create a *Read* token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), then run `hf auth login --token <your token>`. The model downloads the first time you press Read Aloud, with a progress bar, and loads in the background when Negar starts. The Tiny voice reads Persian and English (English-only sentences use the Maya voice); the other voices read Persian letters only: write English words and numbers in Persian.
 
 ### AI grammar fix
 The AI button sends the input text (typed, pasted or read by the screen reader) to a language model and shows the model's answer in the output pane. Choose or edit the instruction in *Assistant → Manage Prompts...*, and see requests and success rate per provider and prompt in *Assistant → Usage Report...*.
 
 The AI button works without setup through Pollinations, which is free but slow and rate-limited. For better results, open *Assistant → AI Provider...*, pick a provider and paste your own API key. [Google Gemini](https://aistudio.google.com/apikey), [Groq](https://console.groq.com/keys) and [OpenRouter](https://openrouter.ai/settings/keys) give free keys, and [OpenAI](https://platform.openai.com/api-keys) is paid. Keys are stored in plain text in the settings file (on Linux and macOS the file is made readable only by your user).
+
+### Credits
+
+Read Aloud's Tiny voice is [tiny-ava](https://huggingface.co/mehdi-hf/tiny-ava) v2 (Mana) by Mehdi Allahyari / OncillaAI, licensed CC BY 4.0, with the [persian-g2p-tiny](https://huggingface.co/mehdi-hf/persian-g2p-tiny) phonemizer (MIT). Audio you publish must carry the credit "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)".
 
 ## Docker
 

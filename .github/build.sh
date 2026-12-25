@@ -25,10 +25,11 @@ if [ "$variant" != basic ]; then
 fi
 
 if [ "$variant" = ocr-tts ]; then
-	# Tiny Ava (~30 MB, onnxruntime, CC BY 4.0) for Read Aloud
+	# Tiny Ava v2 (~35 MB, onnxruntime, CC BY 4.0) for Read Aloud
 	mkdir -p tinyava-bundle
-	for f in tiny-ava-parisa.onnx tiny-ava-parisa.json; do curl -fsSL "https://huggingface.co/mehdi-hf/tiny-ava/resolve/main/onnx/$f" -o "tinyava-bundle/$f"; done
-	for f in g2p_encoder.onnx g2p_decoder.onnx; do curl -fsSL "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets/g2p/$f" -o "tinyava-bundle/$f"; done
+	for f in tiny-ava-v2.onnx tiny-ava-v2.json; do curl -fsSL "https://huggingface.co/mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27dd39/onnx/$f" -o "tinyava-bundle/$f"; done
+	for f in g2p_encoder.onnx g2p_decoder.onnx; do curl -fsSL "https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/g2p/$f" -o "tinyava-bundle/$f"; done
+	curl -fsSL "https://raw.githubusercontent.com/mallahyari/tiny-ava/e980a0c3e777c5a05566f32d86349985beef2255/demo/assets/lexicon_en.tsv" -o tinyava-bundle/lexicon_en.tsv
 	args+=(--add-data tinyava-bundle:tinyava)
 else
 	args+=(--exclude-module onnxruntime)

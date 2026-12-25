@@ -1,4 +1,16 @@
 # Changelog
+## [1.7.0] - 2026-12-25
+### Changed
+- The Tiny voice is now Tiny Ava v2 with the Mana voice (about 35 MB). The release builds bundle it, pinned to a fixed revision.
+- The Tiny voice follows the demo's text front end (punctuation, sentence and clause splitting), so pauses and intonation sound as intended.
+
+### Added
+- The Tiny voice reads English words and English-only sentences (Maya voice) as well as Persian, with a bundled English lexicon.
+- `make install-dev` adds the launcher on KDE too (menu refresh) and, on macOS, builds `~/Applications/Negar.app`.
+
+### Fixed
+- A cache holding only the old Tiny Ava files no longer stops the new voice from downloading.
+
 ## [1.6.1] - 2026-11-24
 ### Changed
 - Each release now carries three standalone builds per platform: `basic` (no bundled OCR or voice), `ocr` (bundled Tesseract) and `ocr-tts` (Tesseract plus the Tiny Ava voice).
