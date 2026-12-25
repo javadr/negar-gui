@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.3] - 2026-12-25
+### Fixed
+- Turning real-time edit off really stops it, and typing no longer slows down after changing options: the text was edited once more per keystroke for every option toggled.
+
 ## [1.7.2] - 2026-12-25
 ### Changed
 - Tab moves between the controls instead of typing a tab character in the text boxes.

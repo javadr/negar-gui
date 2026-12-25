@@ -526,6 +526,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
     def connectSlots(self):
         self.autoedit_handler()
         # connect to slots
+        self.input_editor.textChanged.connect(lambda: self.autoedit_chkbox.isChecked() and self.edit_text())
         self.autoedit_chkbox.stateChanged.connect(self.autoedit_handler)
         self.comparative_output_chkbox.stateChanged.connect(self.autoedit_handler)
         self.edit_btn.clicked.connect(self.edit_text)
@@ -1343,16 +1344,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
 
     def autoedit_handler(self):
         """Edits the input text automatically if `autoedit` is checked."""
-        if self.autoedit_chkbox.isChecked():
-            self.edit_btn.setEnabled(False)
-            self.input_editor.textChanged.connect(self.edit_text)
-        else:
-            self.edit_btn.setEnabled(True)
-            # This line will disconnect autoedit signal and will disable autoamtic edit option
-            try:
-                self.input_editor.textChanged.disconnect(self.edit_text)
-            except:
-                pass
+        self.edit_btn.setEnabled(not self.autoedit_chkbox.isChecked())
         self.edit_text()
 
     def _set_font_size(self, _value=None, popup=True):
