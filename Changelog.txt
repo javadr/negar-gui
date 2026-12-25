@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.4] - 2026-12-25
+### Fixed
+- Closing Negar with no text no longer erases the clipboard.
+
 ## [1.7.3] - 2026-12-25
 ### Fixed
 - Turning real-time edit off really stops it, and typing no longer slows down after changing options: the text was edited once more per keystroke for every option toggled.

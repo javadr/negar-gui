@@ -1207,7 +1207,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         del event
         # event = QEvent(QEvent.Clipboard)
         # QApplication.sendEvent(QApplication.clipboard(), event)
-        pyclipcopy(self.copy_slot())
+        if text := self.copy_slot():  # an empty one would erase what the user copied elsewhere
+            pyclipcopy(text)
         # Exit the application when the main window is closed
         QApplication.instance().quit()
 
