@@ -402,6 +402,20 @@ QSplitter::handle {
            </widget>
           </item>
           <item>
+           <widget class="QPushButton" name="input_qrcode_btn">
+            <property name="toolTip">
+             <string>QR code of the original text</string>
+            </property>
+            <property name="icon">
+             <iconset resource="../resources/resource.qrc">
+              <normaloff>:/images/icons/qr.svg</normaloff>:/images/icons/qr.svg</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QPushButton" name="reset_btn">
             <property name="toolTip">
              <string>Reset Ctrl+R</string>
@@ -511,7 +525,7 @@ QSplitter::handle {
           <item>
            <widget class="QPushButton" name="qrcode_btn">
             <property name="toolTip">
-             <string>QR Code (hold Shift for input text)</string>
+             <string>QR code of the corrected text (hold Shift for the original)</string>
             </property>
             <property name="icon">
              <iconset resource="../resources/resource.qrc">

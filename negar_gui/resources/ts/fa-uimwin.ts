@@ -14,6 +14,14 @@
         <translation>متن ویرایش‌شده:</translation>
     </message>
     <message>
+        <source>QR code of the corrected text (hold Shift for the original)</source>
+        <translation>کد QR متن ویرایش‌شده (برای متن اصلی Shift را نگه دارید)</translation>
+    </message>
+    <message>
+        <source>QR code of the original text</source>
+        <translation>کد QR متن اصلی</translation>
+    </message>
+    <message>
         <source>Type or paste Persian text</source>
         <translation>متن فارسی را بنویسید یا بچسبانید</translation>
     </message>

@@ -597,7 +597,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
                 else self.clipboard.dataChanged.disconnect(self.onClipboardChanged)
             )
         )
-        self.actionQr_Code.triggered.connect(self.qrcode)
+        self.actionQr_Code.triggered.connect(lambda: self.qrcode())
+        self.input_qrcode_btn.clicked.connect(lambda: self.qrcode(original=True))
         self.actionPersian_Keyboard.toggled.connect(self._persian_keyboard)
 
         self.vertical_btn.clicked.connect(
@@ -731,6 +732,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         """QR and Copy act on the revision, but must stay reachable while its box is hidden."""
         header.addWidget(self.qrcode_btn)
         header.addWidget(self.copy_btn)
+        self.input_qrcode_btn.setVisible(header is self.output_pane_header)  # two QR icons in one row look the same
 
     def _tts_set_text(self, speaking):
         """Turn the Read Aloud action and the reading box's button into Stop (or back)."""
@@ -979,10 +981,10 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             a.setText(_translate("MainWindow", title))
         self._retranslate_tts_engines()
 
-    def qrcode(self):
+    def qrcode(self, original=False):
         # Check if Shift is held when button clicked
         modifiers = QApplication.keyboardModifiers()
-        if modifiers == Qt.KeyboardModifier.ShiftModifier:
+        if original or modifiers == Qt.KeyboardModifier.ShiftModifier:
             text = self.input_editor.toPlainText().strip()
             qr_text = text
         else:
