@@ -1,0 +1,34 @@
+name: Tests
+
+# The release workflows call this first and build only if it passes.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: 'Checkout GitHub Action'
+      uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+    - name: 'Setup Python Environment'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: '3.12'
+
+    - name: 'Install the libraries Qt needs, and Tesseract (its tests are skipped without it)'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libegl1 libgl1 libglib2.0-0t64 libfontconfig1 libdbus-1-3 libxkbcommon0 libgssapi-krb5-2 \
+          tesseract-ocr tesseract-ocr-fas tesseract-ocr-eng tesseract-ocr-deu
+
+    - name: 'Install Negar-GUI and pytest'
+      run: pip install . pytest pytest-mock huggingface_hub
+
+    - name: 'Run the tests'
+      env:
+        QT_QPA_PLATFORM: offscreen  # the runner has no display
+      run: python -m pytest tests

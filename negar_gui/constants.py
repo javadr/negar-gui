@@ -1,7 +1,7 @@
 import platform
 from pathlib import Path
 
-__version__ = "1.7.10"
+__version__ = "1.7.11"
 
 APPDATA = "AppData/Roaming/" if platform.system() == "Windows" else ".config/"
 SETTING_FILE = Path.home() / f"{APPDATA}negar-gui/settings.toml"

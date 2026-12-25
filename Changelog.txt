@@ -1,4 +1,8 @@
 # Changelog
+## [1.7.11] - 2026-12-25
+### Changed
+- The Linux, macOS and Windows release builds start only after the tests pass.
+
 ## [1.7.10] - 2026-12-25
 ### Fixed
 - The update check recognises versions such as 1.10.0, and no longer touches the window from its background thread.

@@ -20,7 +20,11 @@ permissions:
   contents: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   macos-build-and-deploy:
+    needs: tests
     strategy:
       fail-fast: false
       max-parallel: 1  # both jobs publish to the same release: one at a time avoids a create race

@@ -22,7 +22,11 @@ env:
 permissions: write-all
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   win-build-and-deploy:
+    needs: tests
     runs-on: windows-latest
     strategy:
       fail-fast: false
