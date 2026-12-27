@@ -167,3 +167,6 @@ CLAUDE.local.md
 .serena/
 graphify-out/
 tinyava-bundle/
+
+# Downloaded by `make update-font`
+negar_gui/resources/fonts/

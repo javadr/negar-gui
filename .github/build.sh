@@ -9,6 +9,7 @@ case "$variant" in basic | ocr | ocr-tts) ;; *) echo "unknown variant $variant" 
 
 version=$(grep -oE "[0-9]+\.[0-9]+(\.[0-9]+)?" ./negar_gui/constants.py)
 export CURRENT_VERSION="$version"
+make update-font
 args=()
 
 if [ "$variant" != basic ]; then
@@ -41,6 +42,7 @@ pyinstaller -p negar_gui --onefile --windowed --clean -i"negar_gui/resources/ico
 	--add-data negar_gui/resources/ts/fa.qm:ts \
 	--add-data negar_gui/resources/help:help \
 	--add-data negar_gui/resources/icons:icons \
+	--add-data negar_gui/resources/fonts:fonts \
 	--exclude-module torch --exclude-module pocket_tts --exclude-module chatterbox --exclude-module huggingface_hub \
 	"${args[@]}"
 

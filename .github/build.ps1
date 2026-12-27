@@ -11,6 +11,12 @@ $versionStr = $versionStr.Split("=")[1].Trim('"', ' ')
 $Env:CURRENT_VERSION = $versionStr
 $extra = @()
 
+# The latest Ghalatyab Notes font (same as `make update-font`)
+$fontUrl = "https://raw.githubusercontent.com/mallahyari/ghalatyab/main"
+New-Item -ItemType Directory -Force -Path "negar_gui/resources/fonts" | Out-Null
+Invoke-WebRequest "$fontUrl/fonts/GhalatyabNotes-Regular.ttf" -OutFile "negar_gui/resources/fonts/GhalatyabNotes-Regular.ttf"
+Invoke-WebRequest "$fontUrl/OFL.txt" -OutFile "negar_gui/resources/fonts/OFL.txt"
+
 if ($Variant -ne "basic") {
     # Bundle Tesseract (exe, DLLs, fas/eng/deu data) for the screen reader: the exe then needs nothing installed
     $tessDir = "C:\Program Files\Tesseract-OCR"
@@ -43,6 +49,7 @@ if ($Variant -eq "ocr-tts") {
     --add-data "negar_gui/resources/ts/fa.qm;ts" `
     --add-data "negar_gui/resources/help;help" `
     --add-data "negar_gui/resources/icons;icons" `
+    --add-data "negar_gui/resources/fonts;fonts" `
     --exclude-module torch --exclude-module pocket_tts --exclude-module chatterbox --exclude-module huggingface_hub `
     --icon ".\negar_gui\resources\icons\logo.png" `
     @extra

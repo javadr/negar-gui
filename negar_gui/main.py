@@ -131,6 +131,8 @@ def init_decorator(func):
     return wrapper
 
 
+LINE_HEIGHT = 120  # percent, in the editors
+
 # The logo's copper; darker on light so text and buttons keep a 4.5:1 contrast.
 ACCENT = {"[dark]": {"primary": "#d89e76"}, "[light]": {"primary": "#8f5226"}}
 
@@ -510,6 +512,9 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         return super().eventFilter(obj, event)
 
     def connectSlots(self):
+        for editor in (self.input_editor, self.output_editor):
+            editor.textChanged.connect(lambda ed=editor: self._space_lines(ed))
+            self._space_lines(editor)
         self.autoedit_handler()
         # connect to slots
         self.input_editor.textChanged.connect(lambda: self.autoedit_chkbox.isChecked() and self.edit_text())
@@ -1352,6 +1357,28 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             font.setPointSize(size)
             editor.setFont(font)
 
+    def _space_lines(self, editor):
+        """Room under each line for the font's suggestions. setPlainText() and the like drop the spacing, so check each change."""
+        doc = editor.document()
+        if all(b.blockFormat().lineHeight() == LINE_HEIGHT for b in (doc.begin(), doc.lastBlock())):
+            return
+        fmt = QtGui.QTextBlockFormat()
+        fmt.setLineHeight(LINE_HEIGHT, QtGui.QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
+        cursor = QTextCursor(doc)
+        cursor.select(QTextCursor.SelectionType.Document)
+        undoable = doc.isUndoAvailable()
+        editor.blockSignals(True)  # not a text change: no second edit
+        if undoable:
+            cursor.joinPreviousEditBlock()  # one undo reverts the text and its spacing together
+        else:
+            doc.setUndoRedoEnabled(False)  # nothing to undo, so the spacing must not become a step
+        cursor.mergeBlockFormat(fmt)
+        if undoable:
+            cursor.endEditBlock()
+        else:
+            doc.setUndoRedoEnabled(True)
+        editor.blockSignals(False)
+
     def _show_zoom_popup(self, size):
         if not hasattr(self, "_zoom_popup"):
             self._zoom_popup = QLabel(self)
@@ -1691,6 +1718,18 @@ def statusbar_timeout(self, notification, timeout=5000):
     self._statusBar(notification, timeout)
 
 
+def use_bundled_font(app):
+    """Set Ghalatyab Notes, which marks Persian misspellings, as the app font; the system font stays if it can't load."""
+    font_id = QtGui.QFontDatabase.addApplicationFont(f"{NEGARGUIPATH}/fonts/GhalatyabNotes-Regular.ttf")
+    families = QtGui.QFontDatabase.applicationFontFamilies(font_id)
+    if not families:
+        logging.warning("The bundled font could not be loaded; using the system font.")
+        return
+    font = app.font()
+    font.setFamily(families[0])
+    app.setFont(font)
+
+
 def main(args=docopt(__doc__)):
     """Program entry point."""
     if args["--version"]:
@@ -1708,6 +1747,7 @@ def main(args=docopt(__doc__)):
     app.setApplicationName("negar")  # X11 WM_CLASS
     app.setApplicationDisplayName("Negar")
     app.setDesktopFileName("negar")  # Wayland app_id -> negar.desktop
+    use_bundled_font(app)
     qdarktheme.setup_theme("dark")
     MAIN_WINDOW = MyWindow()
     MAIN_WINDOW.show()

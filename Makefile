@@ -80,11 +80,18 @@ uninstall: ## Uninstall negar-gui
 	$(RM) -r $(APP_MAC)
 	@echo "Launcher entry removed successfully."
 
-setup: ver ## Build source and wheel distribution packages
+FONT_URL = https://raw.githubusercontent.com/mallahyari/ghalatyab/main
+FONT_DIR = negar_gui/resources/fonts
+
+.PHONY: update-font
+update-font: ## Download the latest Ghalatyab Notes font (every build runs this)
+	curl -fsSL --fail-early --create-dirs $(FONT_URL)/fonts/GhalatyabNotes-Regular.ttf -o $(FONT_DIR)/GhalatyabNotes-Regular.ttf $(FONT_URL)/OFL.txt -o $(FONT_DIR)/OFL.txt
+
+setup: ver update-font ## Build source and wheel distribution packages
 	$(BUILD_TOOL)
 
 .PHONY: install-dev
-install-dev: install-desktop-file ## Install negar-gui locally in editable/development mode
+install-dev: install-desktop-file update-font ## Install negar-gui locally in editable/development mode
 	@$(PKG_TOOL) install -e .
 
 .PHONY: install-pypi
@@ -131,6 +138,7 @@ compile-pyinstaller: setup ver tinyava-bundle ## Build a standalone binary with 
 	--collect-data pyuca --collect-data qdarktheme --noupx negar_gui/main.py -n negar-gui-v$(VER) \
 	--add-data negar_gui/resources/ts/fa.qm:ts \
 	--add-data negar_gui/resources/help:help \
+	--add-data negar_gui/resources/fonts:fonts \
 	--add-data tinyava-bundle:tinyava \
 	--exclude-module torch --exclude-module pocket_tts --exclude-module chatterbox --exclude-module huggingface_hub \
 	--add-data ../python-negar/negar/data/untouchable.dat:negar/data \
@@ -182,7 +190,7 @@ update-translations-pyside2: ver ## Update and compile Qt translation files usin
 	pyside2-lrelease negar_gui/resources/ts/fa-*.ts -qm negar_gui/resources/ts/fa.qm
 
 .PHONY: docker-build
-docker-build: ## Build the Docker image
+docker-build: update-font ## Build the Docker image
 	docker build -t negar-gui:latest -t negar-gui:$(VER) .
 
 .PHONY: docker-run

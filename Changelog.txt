@@ -1,4 +1,8 @@
 # Changelog
+## [1.8.0] - 2026-12-27
+### Added
+- The app uses the bundled Ghalatyab Notes font, which underlines Persian misspellings and missing half-spaces and writes the right letter under the wrong one. Every build downloads its latest version.
+
 ## [1.7.11] - 2026-12-25
 ### Changed
 - The Linux, macOS and Windows release builds start only after the tests pass.

@@ -116,3 +116,37 @@ def test_reset_can_be_undone(window, real_time):
     assert window.copy_slot() == ""
     window.input_editor.undo()
     assert window.input_editor.toPlainText() == TEXT
+
+
+def test_the_bundled_font_reaches_the_editors(window):
+    import negar_gui.main as m
+
+    app = QApplication.instance()
+    before = app.font()
+    try:
+        m.use_bundled_font(app)
+        editor = m.MyWindow().input_editor
+        assert m.QtGui.QFontInfo(editor.font()).family() == "Ghalatyab Notes"
+    finally:
+        app.setFont(before)
+
+
+def test_every_line_has_room_for_the_suggestions_without_extra_undo_steps(window):
+    import negar_gui.main as m
+
+    def spaced(editor):
+        doc = editor.document()
+        return all(
+            doc.findBlockByNumber(i).blockFormat().lineHeight() == m.LINE_HEIGHT for i in range(doc.blockCount())
+        )
+
+    editor = window.input_editor
+    editor.setPlainText("یک\nدو")
+    assert spaced(editor) and spaced(window.output_editor)
+    assert not editor.document().isUndoAvailable()
+    QTest.keyClicks(editor, "a")
+    QTest.keyClick(editor, Qt.Key.Key_Return)
+    assert spaced(editor)
+    while editor.document().isUndoAvailable():
+        editor.undo()
+    assert editor.toPlainText() == "یک\nدو" and spaced(editor)

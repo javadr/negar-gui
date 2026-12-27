@@ -6,6 +6,7 @@ set -euo pipefail
 
 version=$(grep -oE "[0-9]+\.[0-9]+(\.[0-9]+)?" ./negar_gui/constants.py)
 export CURRENT_VERSION="$version"
+make update-font
 
 pyinstaller -p negar_gui --windowed --clean --noupx -i negar_gui/resources/icons/logo.png \
 	--osx-bundle-identifier io.github.javadr.negar-gui \
@@ -14,6 +15,7 @@ pyinstaller -p negar_gui --windowed --clean --noupx -i negar_gui/resources/icons
 	--add-data negar_gui/resources/ts/fa.qm:ts \
 	--add-data negar_gui/resources/help:help \
 	--add-data negar_gui/resources/icons:icons \
+	--add-data negar_gui/resources/fonts:fonts \
 	--exclude-module torch --exclude-module pocket_tts --exclude-module chatterbox --exclude-module huggingface_hub \
 	--exclude-module onnxruntime
 

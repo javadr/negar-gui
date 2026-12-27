@@ -117,6 +117,8 @@ The AI button works without setup through Pollinations, which is free but slow a
 
 ### Credits
 
+The app font is [Ghalatyab Notes](https://github.com/mallahyari/ghalatyab) by Mehdi Allahyari, based on [Vazirmatn](https://github.com/rastikerdar/vazirmatn), licensed under the SIL Open Font License 1.1. It underlines common Persian misspellings (red) and wrong letter codes (blue), and writes the right letter in green under the wrong one; the marks are only drawn and never become part of your text. The font is not in the repository: builds download its latest version, and when you run from source, `make update-font` does (without it the system font is used).
+
 Read Aloud's Tiny voice is [tiny-ava](https://huggingface.co/mehdi-hf/tiny-ava) v2 (Mana) by Mehdi Allahyari / OncillaAI, licensed CC BY 4.0, with the [persian-g2p-tiny](https://huggingface.co/mehdi-hf/persian-g2p-tiny) phonemizer (MIT). Audio you publish must carry the credit "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)".
 
 ## Docker
