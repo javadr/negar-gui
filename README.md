@@ -90,6 +90,9 @@ Drag the gap between the two boxes to resize them. Theme is in *View → Theme*,
 ### Persian keyboard on startup
 If a Persian keyboard layout is installed, Negar switches to it when it starts and switches back when it closes (turn it off in *Settings → Persian Keyboard on Startup*). This works on Windows, macOS, KDE Plasma, Sway and X11 desktops. GNOME has no built-in way for apps to change the layout, so there you need the [Shyriiwook](https://extensions.gnome.org/extension/6691/shyriiwook/) extension.
 
+### Misspelling marks
+Negar's font underlines common Persian misspellings and writes the right letter under the wrong one. The marks are only drawn; your text does not change. Turn them off in *Settings → Mark Misspellings* (`mark-misspellings` in the settings file) to use your system font.
+
 ### Screen reader
 *OCR → Read Text from Screen* (Ctrl+Shift+O) lets you drag a rectangle over anything on screen; the text is recognised with [Tesseract](https://github.com/tesseract-ocr/tesseract) and put into the input editor. *OCR → Read Text from Clipboard Image* (Ctrl+Alt+O) does the same for an image you copied (e.g. a screenshot). Both also have a button above the *Original* box. Tick the languages in the *OCR* menu: fewer languages are more accurate. Persian recognition is Tesseract's weak spot, so check the result; the AI button below can help fix recognition mistakes. Your language choice is remembered between runs.
 

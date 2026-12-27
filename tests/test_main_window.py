@@ -150,3 +150,36 @@ def test_every_line_has_room_for_the_suggestions_without_extra_undo_steps(window
     while editor.document().isUndoAvailable():
         editor.undo()
     assert editor.toPlainText() == "یک\nدو" and spaced(editor)
+
+
+def test_turning_the_marks_off_restores_the_system_font_and_is_remembered(window):
+    import negar_gui.main as m
+
+    app = QApplication.instance()
+    before = app.font()
+    editor = window.input_editor
+
+    def family(widget):
+        return m.QtGui.QFontInfo(widget.font()).family()
+
+    def line_height():
+        return editor.document().begin().blockFormat().lineHeight()
+
+    try:
+        m.use_bundled_font(app)
+        window._apply_font_size()
+        editor.setPlainText(TEXT)
+        assert (family(editor), line_height()) == ("Ghalatyab Notes", m.LINE_HEIGHT)
+        window.actionMark_Misspellings.trigger()
+        assert family(editor) == family(window.menubar) == m.QtGui.QFontInfo(before).family()
+        assert line_height() == 0 and editor.toPlainText() == TEXT
+        window._MyWindow__save_settings()
+        assert window.settings["settings"]["mark-misspellings"] is False
+        window.actionMark_Misspellings.trigger()
+        assert (family(editor), line_height()) == ("Ghalatyab Notes", m.LINE_HEIGHT)
+        window.hide()
+        window.show()  # settings are read again
+        assert not window.actionMark_Misspellings.isChecked()
+        assert family(editor) != "Ghalatyab Notes"
+    finally:
+        app.setFont(before)

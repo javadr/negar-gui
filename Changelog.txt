@@ -1,4 +1,8 @@
 # Changelog
+## [1.8.1] - 2026-12-27
+### Added
+- *Settings → Mark Misspellings* turns the font's marks off and brings the system font back.
+
 ## [1.8.0] - 2026-12-27
 ### Added
 - The app uses the bundled Ghalatyab Notes font, which underlines Persian misspellings and missing half-spaces and writes the right letter under the wrong one. Every build downloads its latest version.

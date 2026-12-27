@@ -81,6 +81,11 @@
         <translation>صفحه‌کلید فارسی هنگام اجرا</translation>
     </message>
     <message>
+        <location filename="../main.py" line="0"/>
+        <source>Mark Misspellings</source>
+        <translation>نشان‌گذاری غلط‌های املایی</translation>
+    </message>
+    <message>
         <location filename="../ocr.py" line="0"/>
         <source>&amp;Read Text from Screen</source>
         <translation>&amp;خواندن متن از صفحه</translation>

@@ -383,6 +383,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self._restore_keyboard = None
         self.actionPersian_Keyboard = QtGui.QAction(self, checkable=True, checked=True)
         self.menuSetting.insertAction(self.menuLanguage.menuAction(), self.actionPersian_Keyboard)
+        self.actionMark_Misspellings = QtGui.QAction(self, checkable=True, checked=True)
+        self.menuSetting.insertAction(self.menuLanguage.menuAction(), self.actionMark_Misspellings)
         self.actionManage_Prompts.triggered.connect(self._manage_prompts)
         self.actionAI_Provider.triggered.connect(self._llm_provider_dialog)
         self.actionUsage_Report.triggered.connect(lambda: UsageReportDialog(self).exec())
@@ -593,6 +595,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionQr_Code.triggered.connect(lambda: self.qrcode())
         self.input_qrcode_btn.clicked.connect(lambda: self.qrcode(original=True))
         self.actionPersian_Keyboard.toggled.connect(self._persian_keyboard)
+        self.actionMark_Misspellings.toggled.connect(self._mark_misspellings)
 
         self.vertical_btn.clicked.connect(
             lambda: (
@@ -1126,6 +1129,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             _translate("MainWindow", "Render the output as Markdown; the text itself is not edited again")
         )
         self.actionPersian_Keyboard.setText(_translate("MainWindow", "Persian Keyboard on Startup"))
+        self.actionMark_Misspellings.setText(_translate("MainWindow", "Mark Misspellings"))
         self._retranslate_ocr()
         self._build_llm_menu()
         for b in self.centralwidget.findChildren(QPushButton):  # icon-only buttons: name them for screen readers
@@ -1174,6 +1178,13 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self._restore_keyboard()
             self._restore_keyboard = None
 
+    def _mark_misspellings(self, on):
+        """The marks are part of the bundled font, so turning them off brings the system font back."""
+        use_bundled_font(QApplication.instance(), on)
+        self._apply_font_size()
+        for editor in (self.input_editor, self.output_editor):
+            self._space_lines(editor)
+
     def changeEvent(self, event):
         # switch on first focus, not on show: per-window layouts (GNOME, Windows) apply to the focused window
         if (
@@ -1212,6 +1223,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.__load_settings()
         self._build_llm_menu()  # user prompts / selection come from the loaded settings
         self.font_slider.blockSignals(False)
+        self.actionMark_Misspellings.setChecked(self.settings.get("settings", {}).get("mark-misspellings", True))
         self._set_font_size(popup=False)
         # __load_settings rebuilds the grid (setParent(None)), which drops the focus set in __init__
         QTimer.singleShot(0, lambda: self.input_editor.setFocus(Qt.FocusReason.OtherFocusReason))
@@ -1280,6 +1292,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
                 "ocr-language": self._ocr_langs(),
                 "tts-engine": tts.engine(),
                 "persian-keyboard": self.actionPersian_Keyboard.isChecked(),
+                "mark-misspellings": self.actionMark_Misspellings.isChecked(),
                 "language": self.settings.get("settings", {"language": "English"})["language"],
                 "editing-option": {
                     "fix-dashes": self.actionFix_Dashes.isChecked(),
@@ -1353,17 +1366,20 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         # widget font = document default font, so all existing and future text follows it
         size = self.font_slider.value()
         for editor in (self.input_editor, self.output_editor):
-            font = editor.font()
+            font = QApplication.font()  # not editor.font(): that keeps the old family when the marks are toggled
             font.setPointSize(size)
             editor.setFont(font)
 
     def _space_lines(self, editor):
         """Room under each line for the font's suggestions. setPlainText() and the like drop the spacing, so check each change."""
+        types = QtGui.QTextBlockFormat.LineHeightTypes
+        marks = self.actionMark_Misspellings.isChecked()
+        height, kind = (LINE_HEIGHT, types.ProportionalHeight) if marks else (0, types.SingleHeight)
         doc = editor.document()
-        if all(b.blockFormat().lineHeight() == LINE_HEIGHT for b in (doc.begin(), doc.lastBlock())):
+        if all(b.blockFormat().lineHeight() == height for b in (doc.begin(), doc.lastBlock())):
             return
         fmt = QtGui.QTextBlockFormat()
-        fmt.setLineHeight(LINE_HEIGHT, QtGui.QTextBlockFormat.LineHeightTypes.ProportionalHeight.value)
+        fmt.setLineHeight(height, kind.value)
         cursor = QTextCursor(doc)
         cursor.select(QTextCursor.SelectionType.Document)
         undoable = doc.isUndoAvailable()
@@ -1718,10 +1734,16 @@ def statusbar_timeout(self, notification, timeout=5000):
     self._statusBar(notification, timeout)
 
 
-def use_bundled_font(app):
+def use_bundled_font(app, on=True):
     """Set Ghalatyab Notes, which marks Persian misspellings, as the app font; the system font stays if it can't load."""
-    font_id = QtGui.QFontDatabase.addApplicationFont(f"{NEGARGUIPATH}/fonts/GhalatyabNotes-Regular.ttf")
-    families = QtGui.QFontDatabase.applicationFontFamilies(font_id)
+    if app.property("system-font") is None:  # first call: remember the system font and load the bundled one, once
+        app.setProperty("system-font", app.font())
+        font_id = QtGui.QFontDatabase.addApplicationFont(f"{NEGARGUIPATH}/fonts/GhalatyabNotes-Regular.ttf")
+        app.setProperty("bundled-font", QtGui.QFontDatabase.applicationFontFamilies(font_id))
+    if not on:
+        app.setFont(app.property("system-font"))
+        return
+    families = app.property("bundled-font")
     if not families:
         logging.warning("The bundled font could not be loaded; using the system font.")
         return
