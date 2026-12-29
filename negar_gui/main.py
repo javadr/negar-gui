@@ -19,6 +19,7 @@ import os
 import platform
 import re
 import shutil
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -73,7 +74,7 @@ sys.path.append(
 )  # lets `python negar_gui/main.py` find the package, as gui.py does
 # The following is neccessary for ICONs
 import negar_gui.resources.resource_rc  # noqa: F401
-from negar_gui.services import keyboard_layout, llm_providers, ocr, tts, usage_log
+from negar_gui.services import keyboard_layout, llm_providers, ocr, tts, usage_log, zir_o_zebar
 from negar_gui.constants import LOGO, SETTING_FILE, __version__
 from negar_gui.dialogs import (
     LLMProviderDialog,
@@ -132,6 +133,7 @@ def init_decorator(func):
 
 
 LINE_HEIGHT = 120  # percent, in the editors
+LATIN_LINE_HEIGHT = 150  # the Latin letters need a row of their own under each line
 
 # The logo's copper; darker on light so text and buttons keep a 4.5:1 contrast.
 ACCENT = {"[dark]": {"primary": "#d89e76"}, "[light]": {"primary": "#8f5226"}}
@@ -384,7 +386,10 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionPersian_Keyboard = QtGui.QAction(self, checkable=True, checked=True)
         self.menuSetting.insertAction(self.menuLanguage.menuAction(), self.actionPersian_Keyboard)
         self.actionMark_Misspellings = QtGui.QAction(self, checkable=True, checked=True)
-        self.menuSetting.insertAction(self.menuLanguage.menuAction(), self.actionMark_Misspellings)
+        self.actionShow_Vowels = QtGui.QAction(self, checkable=True)
+        self.actionShow_Latin = QtGui.QAction(self, checkable=True)
+        for action in (self.actionMark_Misspellings, self.actionShow_Vowels, self.actionShow_Latin):
+            self.menuSetting.insertAction(self.menuLanguage.menuAction(), action)
         self.actionManage_Prompts.triggered.connect(self._manage_prompts)
         self.actionAI_Provider.triggered.connect(self._llm_provider_dialog)
         self.actionUsage_Report.triggered.connect(lambda: UsageReportDialog(self).exec())
@@ -519,7 +524,7 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self._space_lines(editor)
         self.autoedit_handler()
         # connect to slots
-        self.input_editor.textChanged.connect(lambda: self.autoedit_chkbox.isChecked() and self.edit_text())
+        self.input_editor.textChanged.connect(lambda: self.autoedit_chkbox.isChecked() and self._real_time_edit())
         self.autoedit_chkbox.stateChanged.connect(self.autoedit_handler)
         self.comparative_output_chkbox.stateChanged.connect(self.autoedit_handler)
         self.edit_btn.clicked.connect(self.edit_text)
@@ -595,7 +600,12 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.actionQr_Code.triggered.connect(lambda: self.qrcode())
         self.input_qrcode_btn.clicked.connect(lambda: self.qrcode(original=True))
         self.actionPersian_Keyboard.toggled.connect(self._persian_keyboard)
-        self.actionMark_Misspellings.toggled.connect(self._mark_misspellings)
+        # the marks are in another font than the vowels and the Latin letters, which can be shown together
+        for action in (self.actionShow_Vowels, self.actionShow_Latin):
+            action.toggled.connect(lambda on: on and self.actionMark_Misspellings.setChecked(False))
+            self.actionMark_Misspellings.toggled.connect(lambda on, a=action: on and a.setChecked(False))
+            action.triggered.connect(self._change_font)
+        self.actionMark_Misspellings.triggered.connect(self._change_font)
 
         self.vertical_btn.clicked.connect(
             lambda: (
@@ -1130,6 +1140,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         )
         self.actionPersian_Keyboard.setText(_translate("MainWindow", "Persian Keyboard on Startup"))
         self.actionMark_Misspellings.setText(_translate("MainWindow", "Mark Misspellings"))
+        self.actionShow_Vowels.setText(_translate("MainWindow", "Show Vowels"))
+        self.actionShow_Latin.setText(_translate("MainWindow", "Show Latin Pronunciation"))
         self._retranslate_ocr()
         self._build_llm_menu()
         for b in self.centralwidget.findChildren(QPushButton):  # icon-only buttons: name them for screen readers
@@ -1178,12 +1190,14 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
             self._restore_keyboard()
             self._restore_keyboard = None
 
-    def _mark_misspellings(self, on):
-        """The marks are part of the bundled font, so turning them off brings the system font back."""
-        use_bundled_font(QApplication.instance(), on)
-        self._apply_font_size()
+    def _change_font(self):
+        """Marks, vowels and Latin letters are each drawn by a bundled font; with none on, the system font is back."""
+        use_bundled_font(QApplication.instance(), self.actionMark_Misspellings.isChecked())
+        self.setStyleSheet(self.styleSheet())  # styled widgets (menu bar, buttons) keep the old app font until restyled
         for editor in (self.input_editor, self.output_editor):
+            editor.setFont(QApplication.font())  # the vowel and Latin fonts are slow: space the lines without them
             self._space_lines(editor)
+        self._apply_font_size()
 
     def changeEvent(self, event):
         # switch on first focus, not on show: per-window layouts (GNOME, Windows) apply to the focused window
@@ -1223,8 +1237,11 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.__load_settings()
         self._build_llm_menu()  # user prompts / selection come from the loaded settings
         self.font_slider.blockSignals(False)
-        self.actionMark_Misspellings.setChecked(self.settings.get("settings", {}).get("mark-misspellings", True))
-        self._set_font_size(popup=False)
+        saved = self.settings.get("settings", {})
+        self.actionMark_Misspellings.setChecked(saved.get("mark-misspellings", True))
+        self.actionShow_Vowels.setChecked(saved.get("show-vowels", False))
+        self.actionShow_Latin.setChecked(saved.get("show-latin", False))
+        self._change_font()
         # __load_settings rebuilds the grid (setParent(None)), which drops the focus set in __init__
         QTimer.singleShot(0, lambda: self.input_editor.setFocus(Qt.FocusReason.OtherFocusReason))
 
@@ -1293,6 +1310,8 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
                 "tts-engine": tts.engine(),
                 "persian-keyboard": self.actionPersian_Keyboard.isChecked(),
                 "mark-misspellings": self.actionMark_Misspellings.isChecked(),
+                "show-vowels": self.actionShow_Vowels.isChecked(),
+                "show-latin": self.actionShow_Latin.isChecked(),
                 "language": self.settings.get("settings", {"language": "English"})["language"],
                 "editing-option": {
                     "fix-dashes": self.actionFix_Dashes.isChecked(),
@@ -1351,6 +1370,18 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
         self.edit_btn.setEnabled(not self.autoedit_chkbox.isChecked())
         self.edit_text()
 
+    def _real_time_edit(self):
+        """Every key redraws the whole output, too slow in the vowel and Latin fonts: they return once typing pauses."""
+        if self.actionShow_Vowels.isChecked() or self.actionShow_Latin.isChecked():
+            font = QApplication.font()
+            font.setPointSize(self.font_slider.value())
+            self.output_editor.setFont(font)
+            if not hasattr(self, "_typing_timer"):
+                self._typing_timer = QTimer(self, singleShot=True, interval=400)
+                self._typing_timer.timeout.connect(self._apply_font_size)
+            self._typing_timer.start()
+        self.edit_text()
+
     def _set_font_size(self, _value=None, popup=True):
         if not popup:
             self._apply_font_size()
@@ -1365,16 +1396,29 @@ class MyWindow(WindowSettings, QMainWindow, Ui_MainWindow):
     def _apply_font_size(self):
         # widget font = document default font, so all existing and future text follows it
         size = self.font_slider.value()
+        family = None  # vowels and Latin letters are for the texts only, not for menus and buttons
+        vowels, latin = "ZirOZebar-Regular.ttf", "ZirOZebarLatin-Regular.ttf"
+        if self.actionShow_Vowels.isChecked() and self.actionShow_Latin.isChecked():
+            family = bundled_family(vowels, latin) or bundled_family(latin)
+        elif self.actionShow_Vowels.isChecked():
+            family = bundled_family(vowels)
+        elif self.actionShow_Latin.isChecked():
+            family = bundled_family(latin)
         for editor in (self.input_editor, self.output_editor):
-            font = QApplication.font()  # not editor.font(): that keeps the old family when the marks are toggled
+            font = QApplication.font()  # not editor.font(): that keeps the old family when the font is changed
+            if family:
+                font.setFamily(family)
             font.setPointSize(size)
             editor.setFont(font)
 
     def _space_lines(self, editor):
-        """Room under each line for the font's suggestions. setPlainText() and the like drop the spacing, so check each change."""
+        """Room under each line for what the font draws there. setPlainText() and the like drop the spacing, so check each change."""
         types = QtGui.QTextBlockFormat.LineHeightTypes
-        marks = self.actionMark_Misspellings.isChecked()
-        height, kind = (LINE_HEIGHT, types.ProportionalHeight) if marks else (0, types.SingleHeight)
+        height, kind = 0, types.SingleHeight
+        if self.actionShow_Latin.isChecked():
+            height, kind = LATIN_LINE_HEIGHT, types.ProportionalHeight
+        elif self.actionShow_Vowels.isChecked() or self.actionMark_Misspellings.isChecked():
+            height, kind = LINE_HEIGHT, types.ProportionalHeight
         doc = editor.document()
         if all(b.blockFormat().lineHeight() == height for b in (doc.begin(), doc.lastBlock())):
             return
@@ -1734,21 +1778,32 @@ def statusbar_timeout(self, notification, timeout=5000):
     self._statusBar(notification, timeout)
 
 
+def bundled_family(*files):
+    """Load a bundled font, or two joined into one, on first use; its family name, or "" if it can't be loaded."""
+    app = QApplication.instance()
+    key = "+".join(files)
+    if app.property(key) is None:  # kept on the app: Qt drops the loaded fonts with it
+        try:
+            data = [Path(NEGARGUIPATH, "fonts", file).read_bytes() for file in files]
+            font = zir_o_zebar.join(*data) if len(data) > 1 else data[0]
+        except (OSError, ValueError, LookupError, struct.error) as err:
+            logging.warning("%s: %r", key, err)
+            font = b""
+        font_id = QtGui.QFontDatabase.addApplicationFontFromData(font)
+        families = QtGui.QFontDatabase.applicationFontFamilies(font_id)
+        if not families:
+            logging.warning("The bundled font %s could not be loaded.", key)
+        app.setProperty(key, families[0] if families else "")
+    return app.property(key)
+
+
 def use_bundled_font(app, on=True):
     """Set Ghalatyab Notes, which marks Persian misspellings, as the app font; the system font stays if it can't load."""
-    if app.property("system-font") is None:  # first call: remember the system font and load the bundled one, once
+    if app.property("system-font") is None:  # first call
         app.setProperty("system-font", app.font())
-        font_id = QtGui.QFontDatabase.addApplicationFont(f"{NEGARGUIPATH}/fonts/GhalatyabNotes-Regular.ttf")
-        app.setProperty("bundled-font", QtGui.QFontDatabase.applicationFontFamilies(font_id))
-    if not on:
-        app.setFont(app.property("system-font"))
-        return
-    families = app.property("bundled-font")
-    if not families:
-        logging.warning("The bundled font could not be loaded; using the system font.")
-        return
-    font = app.font()
-    font.setFamily(families[0])
+    font = QtGui.QFont(app.property("system-font"))
+    if on and (family := bundled_family("GhalatyabNotes-Regular.ttf")):
+        font.setFamily(family)
     app.setFont(font)
 
 

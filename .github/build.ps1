@@ -11,11 +11,14 @@ $versionStr = $versionStr.Split("=")[1].Trim('"', ' ')
 $Env:CURRENT_VERSION = $versionStr
 $extra = @()
 
-# The latest Ghalatyab Notes font (same as `make update-font`)
+# The latest Ghalatyab Notes and Zir o Zebar fonts (same as `make update-font`)
 $fontUrl = "https://raw.githubusercontent.com/mallahyari/ghalatyab/main"
 New-Item -ItemType Directory -Force -Path "negar_gui/resources/fonts" | Out-Null
 Invoke-WebRequest "$fontUrl/fonts/GhalatyabNotes-Regular.ttf" -OutFile "negar_gui/resources/fonts/GhalatyabNotes-Regular.ttf"
 Invoke-WebRequest "$fontUrl/OFL.txt" -OutFile "negar_gui/resources/fonts/OFL.txt"
+foreach ($font in "ZirOZebar-Regular.ttf", "ZirOZebarLatin-Regular.ttf") {
+    Invoke-WebRequest "https://raw.githubusercontent.com/mallahyari/zir-o-zebar/main/docs/fonts/$font" -OutFile "negar_gui/resources/fonts/$font"
+}
 
 if ($Variant -ne "basic") {
     # Bundle Tesseract (exe, DLLs, fas/eng/deu data) for the screen reader: the exe then needs nothing installed

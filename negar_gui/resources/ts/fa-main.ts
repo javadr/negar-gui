@@ -86,6 +86,16 @@
         <translation>نشان‌گذاری غلط‌های املایی</translation>
     </message>
     <message>
+        <location filename="../main.py" line="0"/>
+        <source>Show Vowels</source>
+        <translation>نمایش زیر و زبر</translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="0"/>
+        <source>Show Latin Pronunciation</source>
+        <translation>نمایش تلفظ لاتین</translation>
+    </message>
+    <message>
         <location filename="../ocr.py" line="0"/>
         <source>&amp;Read Text from Screen</source>
         <translation>&amp;خواندن متن از صفحه</translation>

@@ -93,6 +93,9 @@ If a Persian keyboard layout is installed, Negar switches to it when it starts a
 ### Misspelling marks
 Negar's font underlines common Persian misspellings and writes the right letter under the wrong one. The marks are only drawn; your text does not change. Turn them off in *Settings → Mark Misspellings* (`mark-misspellings` in the settings file) to use your system font.
 
+### Vowels and pronunciation
+*Settings → Show Vowels* draws the vowels (zir, zebar, pish) on Persian words, and *Settings → Show Latin Pronunciation* writes each word's pronunciation under it in Latin letters. They are only drawn, in the two text boxes; your text does not change. The readings are a guess from the neighbouring word, so check them before you rely on them. The two can be on together, but not with the misspelling marks, which are in another font (`show-vowels` and `show-latin` in the settings file). Both are off at first, and long texts load and edit more slowly while one is on. With real-time edit, the revision shows them again when you pause typing.
+
 ### Screen reader
 *OCR → Read Text from Screen* (Ctrl+Shift+O) lets you drag a rectangle over anything on screen; the text is recognised with [Tesseract](https://github.com/tesseract-ocr/tesseract) and put into the input editor. *OCR → Read Text from Clipboard Image* (Ctrl+Alt+O) does the same for an image you copied (e.g. a screenshot). Both also have a button above the *Original* box. Tick the languages in the *OCR* menu: fewer languages are more accurate. Persian recognition is Tesseract's weak spot, so check the result; the AI button below can help fix recognition mistakes. Your language choice is remembered between runs.
 
@@ -121,6 +124,8 @@ The AI button works without setup through Pollinations, which is free but slow a
 ### Credits
 
 The app font is [Ghalatyab Notes](https://github.com/mallahyari/ghalatyab) by Mehdi Allahyari, based on [Vazirmatn](https://github.com/rastikerdar/vazirmatn), licensed under the SIL Open Font License 1.1. It underlines common Persian misspellings (red) and wrong letter codes (blue), and writes the right letter in green under the wrong one; the marks are only drawn and never become part of your text. The font is not in the repository: builds download its latest version, and when you run from source, `make update-font` does (without it the system font is used).
+
+The vowels and the Latin pronunciation are drawn by [Zir o Zebar and Zir o Zebar Latin](https://github.com/mallahyari/zir-o-zebar), also by Mehdi Allahyari, based on Vazirmatn and licensed under the SIL Open Font License 1.1. They are downloaded the same way, and Negar joins them in memory when both are shown.
 
 Read Aloud's Tiny voice is [tiny-ava](https://huggingface.co/mehdi-hf/tiny-ava) v2 (Mana) by Mehdi Allahyari / OncillaAI, licensed CC BY 4.0, with the [persian-g2p-tiny](https://huggingface.co/mehdi-hf/persian-g2p-tiny) phonemizer (MIT). Audio you publish must carry the credit "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)".
 

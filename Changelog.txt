@@ -1,4 +1,10 @@
 # Changelog
+## [1.8.2] - 2026-12-29
+### Added
+- *Settings → Show Vowels* draws the vowels on Persian words, and *Settings → Show Latin Pronunciation* writes their pronunciation under them, with the bundled Zir o Zebar fonts. They can be on together. Every build downloads their latest version.
+### Fixed
+- Turning *Mark Misspellings* off changes the font of the menu bar and the buttons at once, not after a restart.
+
 ## [1.8.1] - 2026-12-27
 ### Added
 - *Settings → Mark Misspellings* turns the font's marks off and brings the system font back.

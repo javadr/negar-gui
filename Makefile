@@ -81,11 +81,14 @@ uninstall: ## Uninstall negar-gui
 	@echo "Launcher entry removed successfully."
 
 FONT_URL = https://raw.githubusercontent.com/mallahyari/ghalatyab/main
+ZIR_O_ZEBAR_URL = https://raw.githubusercontent.com/mallahyari/zir-o-zebar/main/docs/fonts
 FONT_DIR = negar_gui/resources/fonts
 
 .PHONY: update-font
-update-font: ## Download the latest Ghalatyab Notes font (every build runs this)
-	curl -fsSL --fail-early --create-dirs $(FONT_URL)/fonts/GhalatyabNotes-Regular.ttf -o $(FONT_DIR)/GhalatyabNotes-Regular.ttf $(FONT_URL)/OFL.txt -o $(FONT_DIR)/OFL.txt
+update-font: ## Download the latest Ghalatyab Notes and Zir o Zebar fonts (every build runs this)
+	curl -fsSL --fail-early --create-dirs $(FONT_URL)/fonts/GhalatyabNotes-Regular.ttf -o $(FONT_DIR)/GhalatyabNotes-Regular.ttf $(FONT_URL)/OFL.txt -o $(FONT_DIR)/OFL.txt \
+	$(ZIR_O_ZEBAR_URL)/ZirOZebar-Regular.ttf -o $(FONT_DIR)/ZirOZebar-Regular.ttf \
+	$(ZIR_O_ZEBAR_URL)/ZirOZebarLatin-Regular.ttf -o $(FONT_DIR)/ZirOZebarLatin-Regular.ttf
 
 setup: ver update-font ## Build source and wheel distribution packages
 	$(BUILD_TOOL)
